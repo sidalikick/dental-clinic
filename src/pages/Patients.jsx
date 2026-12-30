@@ -714,7 +714,7 @@ export default function Patients() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-bold text-sm text-slate-900">{app.service}</span>
                         <span className="text-[11px] font-mono text-slate-500" dir="ltr">
-                          {app.date} · {app.time}
+                          {app.date}
                         </span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">

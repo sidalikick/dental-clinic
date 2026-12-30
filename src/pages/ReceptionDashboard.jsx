@@ -701,7 +701,7 @@ export default function ReceptionDashboard() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4 mt-2">
+                <div className="border-t border-slate-100 pt-4 mt-2">
                   <div className="space-y-1">
                     <label className="text-sm font-black text-slate-700 mr-1 text-xs">تاريخ الموعد</label>
                     <input 
@@ -709,15 +709,6 @@ export default function ReceptionDashboard() {
                       className="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition-all shadow-sm text-lg font-bold text-slate-900"
                       value={newPatient.date}
                       onChange={(e) => setNewPatient({...newPatient, date: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-sm font-black text-slate-700 mr-1 text-xs">الوقت</label>
-                    <input 
-                      type="time" 
-                      className="w-full bg-white border-2 border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-primary transition-all shadow-sm text-lg font-bold text-slate-900"
-                      value={newPatient.time}
-                      onChange={(e) => setNewPatient({...newPatient, time: e.target.value})}
                     />
                   </div>
                 </div>

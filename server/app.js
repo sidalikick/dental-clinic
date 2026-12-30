@@ -353,6 +353,7 @@ app.get('/api/appointments/search/patient', async (req, res) => {
 app.post('/api/appointments', async (req, res) => {
   const { patientName, phone, service, date, time, bookingSource, source } = req.body;
   const finalSource = bookingSource || source || 'reception';
+  const finalTime = time && String(time).trim() ? String(time).trim() : '09:00';
   try {
     // Check daily limit
     const limitRes = await pool.query("SELECT value FROM clinic_settings WHERE key = 'max_appointments'");
@@ -393,14 +394,14 @@ app.post('/api/appointments', async (req, res) => {
     const newApp = await pool.query(
       `INSERT INTO appointments (id, patient_id, service, appointment_date, appointment_time, queue_number, status, booking_source) 
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-      [refId, patientId, service, date, time, queueNumber, initialStatus, finalSource]
+      [refId, patientId, service, date, finalTime, queueNumber, initialStatus, finalSource]
     );
 
     res.json({ 
       ...newApp.rows[0], 
       bookingSource: newApp.rows[0].booking_source,
       date, 
-      time, 
+      time: finalTime, 
       queueNumber, 
       patientName, 
       phone,

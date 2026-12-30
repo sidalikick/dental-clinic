@@ -157,7 +157,7 @@ export default function PatientTracking() {
       ['Ref ID', foundApp.id],
       ['Patient', foundApp.patientName || ''],
       ['Phone', foundApp.phone || ''],
-      ['Date & Time', `${foundApp.date} / ${foundApp.time}`],
+      ['Date', foundApp.date],
       ['Service', foundApp.service || '']
     ];
     for (const [label, value] of rows) {
@@ -398,10 +398,10 @@ export default function PatientTracking() {
                     <dd className="text-sm sm:text-base font-bold text-slate-900">{foundApp.service}</dd>
                   </div>
                   <div className="border-b border-slate-100 pb-3">
-                    <dt className="text-xs font-semibold text-slate-400 mb-0.5">الموعد</dt>
+                    <dt className="text-xs font-semibold text-slate-400 mb-0.5">تاريخ الموعد</dt>
                     <dd className="text-sm sm:text-base font-bold text-slate-900 inline-flex items-center gap-1.5">
                       <Calendar size={15} className="text-teal-700 shrink-0" />
-                      <span dir="ltr">{foundApp.date} · {foundApp.time}</span>
+                      <span dir="ltr">{foundApp.date}</span>
                     </dd>
                   </div>
                 </dl>

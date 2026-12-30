@@ -30,8 +30,6 @@ import {
   lookupPatientByPhone
 } from '../utils/api';
 
-const QUICK_TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'];
-
 const DEFAULT_SERVICES = [
   { id: 'd1', name: 'كشف عام', price: 0 },
   { id: 'd2', name: 'تنظيف أسنان', price: 0 },
@@ -76,7 +74,6 @@ export default function Home() {
     patientName: '',
     phone: '',
     date: new Date().getHours() >= 21 ? getLocalDateString(1) : todayStr,
-    time: '10:00',
     service: 'كشف عام'
   });
 
@@ -563,40 +560,6 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <label htmlFor="time" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    الوقت المفضل
-                  </label>
-                  <div className="grid grid-cols-3 gap-2 mb-2.5">
-                    {QUICK_TIME_SLOTS.map((slot) => {
-                      const active = formData.time === slot;
-                      return (
-                        <button
-                          key={slot}
-                          type="button"
-                          onClick={() => setFormData((prev) => ({ ...prev, time: slot }))}
-                          className={`h-10 rounded-xl text-sm font-semibold border transition ${
-                            active
-                              ? 'bg-teal-700 text-white border-teal-700'
-                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
-                          }`}
-                        >
-                          {slot}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <input
-                    id="time"
-                    name="time"
-                    type="time"
-                    required
-                    value={formData.time}
-                    onChange={handleChange}
-                    className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-base outline-none focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10 transition"
-                  />
-                </div>
-
-                <div>
                   <div className="flex items-center justify-between mb-1.5 gap-2">
                     <label htmlFor="service" className="block text-xs font-bold text-slate-700">
                       نوع الخدمة
@@ -1033,7 +996,7 @@ export default function Home() {
                             {returningData.activeAppointment.service}
                           </p>
                           <p className="text-xs font-mono text-slate-600 mt-0.5" dir="ltr">
-                            {returningData.activeAppointment.date} · {returningData.activeAppointment.time}
+                            {returningData.activeAppointment.date}
                           </p>
                         </div>
                         <Link
@@ -1065,7 +1028,7 @@ export default function Home() {
                             <div className="min-w-0">
                               <p className="font-bold text-sm text-slate-900 truncate">{item.service}</p>
                               <p className="text-xs text-slate-500 font-mono" dir="ltr">
-                                {item.date} · {item.time}
+                                {item.date}
                               </p>
                             </div>
                             <span className="shrink-0 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold">
