@@ -254,6 +254,14 @@ export default function DoctorDashboard() {
               استدعاء التالي
             </button>
             <button 
+              onClick={() => navigate('/doctor/patients')} 
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
+              title="قائمة الزبائن والمرضى"
+            >
+              <Users size={18} />
+              <span className="hidden lg:inline">الزبائن</span>
+            </button>
+            <button 
               onClick={() => navigate('/reception/history')} 
               className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
               title="الأرشيف والسجلات"

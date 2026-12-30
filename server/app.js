@@ -129,6 +129,7 @@ async function initTables() {
     await pool.query('ALTER TABLE clinic_info ADD COLUMN IF NOT EXISTS instagram TEXT DEFAULT \'\'');
     await pool.query('ALTER TABLE clinic_info ADD COLUMN IF NOT EXISTS maps_link TEXT DEFAULT \'\'');
     await pool.query('ALTER TABLE patients ADD COLUMN IF NOT EXISTS age VARCHAR(50) DEFAULT \'\'');
+    await pool.query('ALTER TABLE patients ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT \'\'');
     await pool.query('ALTER TABLE appointments ADD COLUMN IF NOT EXISTS treatment_price NUMERIC DEFAULT 0');
     await pool.query('ALTER TABLE appointments ADD COLUMN IF NOT EXISTS payment_status VARCHAR(50) DEFAULT \'غير مدفوع\'');
     await pool.query('ALTER TABLE appointments ADD COLUMN IF NOT EXISTS booking_source VARCHAR(50) DEFAULT \'reception\'');
@@ -805,11 +806,112 @@ app.put('/api/settings/max-appointments', async (req, res) => {
   }
 });
 
-// Patients list endpoint
+// Patients list endpoint with visit summary stats
 app.get('/api/patients', async (req, res) => {
   try {
-    const result = await pool.query('SELECT id, name, phone, age, registration_source as "registrationSource", created_at as "createdAt" FROM patients ORDER BY id DESC');
+    const result = await pool.query(`
+      SELECT p.id, p.name, p.phone, p.age, p.notes,
+             p.registration_source as "registrationSource",
+             p.created_at as "createdAt",
+             COUNT(a.id)::INT as "visitsCount",
+             MAX(a.appointment_date)::TEXT as "lastVisitDate",
+             COALESCE(SUM(CASE WHEN a.payment_status = 'مدفوع' THEN COALESCE(a.treatment_price, 0) ELSE 0 END), 0)::NUMERIC as "totalPaid"
+      FROM patients p
+      LEFT JOIN appointments a ON a.patient_id = p.id
+      GROUP BY p.id
+      ORDER BY p.id DESC
+    `);
     res.json(result.rows);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
+// Get single patient's appointment history
+app.get('/api/patients/:id/appointments', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query(`
+      SELECT a.id, a.patient_id as "patientId", a.service,
+             a.appointment_date::TEXT as date,
+             a.appointment_time::TEXT as time,
+             a.status, a.queue_number as "queueNumber",
+             a.notes, a.prescription, a.created_at as "createdAt",
+             a.treatment_price as "treatmentPrice",
+             a.payment_status as "paymentStatus",
+             a.booking_source as "bookingSource"
+      FROM appointments a
+      WHERE a.patient_id = $1
+      ORDER BY a.appointment_date DESC, a.created_at DESC
+    `, [id]);
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
+// Add new patient manually
+app.post('/api/patients', async (req, res) => {
+  const { name, phone, age = '', notes = '', registrationSource = 'reception' } = req.body;
+  if (!name || !phone) {
+    return res.status(400).json({ message: 'الاسم ورقم الهاتف مطلوبان' });
+  }
+  try {
+    const result = await pool.query(
+      `INSERT INTO patients (name, phone, age, notes, registration_source)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, name, phone, age, notes, registration_source as "registrationSource", created_at as "createdAt"`,
+      [name.trim(), phone.trim(), String(age || '').trim(), String(notes || '').trim(), registrationSource]
+    );
+    res.status(201).json({ ...result.rows[0], visitsCount: 0, lastVisitDate: null, totalPaid: 0 });
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(400).json({ message: 'هذا الزبون مسجّل مسبقاً بنفس الاسم ورقم الهاتف' });
+    }
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
+// Update patient details
+app.put('/api/patients/:id', async (req, res) => {
+  const { id } = req.params;
+  const { name, phone, age = '', notes = '' } = req.body;
+  if (!name || !phone) {
+    return res.status(400).json({ message: 'الاسم ورقم الهاتف مطلوبان' });
+  }
+  try {
+    const result = await pool.query(
+      `UPDATE patients
+       SET name = $1, phone = $2, age = $3, notes = $4
+       WHERE id = $5
+       RETURNING id, name, phone, age, notes, registration_source as "registrationSource", created_at as "createdAt"`,
+      [name.trim(), phone.trim(), String(age || '').trim(), String(notes || '').trim(), id]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'الزبون غير موجود' });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    if (err.code === '23505') {
+      return res.status(400).json({ message: 'يوجد زبون آخر مسجّل بنفس الاسم ورقم الهاتف' });
+    }
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
+// Delete patient
+app.delete('/api/patients/:id', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query('DELETE FROM patients WHERE id = $1 RETURNING id', [id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: 'الزبون غير موجود' });
+    }
+    res.json({ message: 'تم حذف الزبون بنجاح', id: result.rows[0].id });
   } catch (err) {
     console.error(err.message);
     res.status(500).send({ error: err.message });

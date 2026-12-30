@@ -9,6 +9,7 @@ import History from './pages/History';
 import WaitingRoomDisplay from './pages/WaitingRoomDisplay';
 import Settings from './pages/Settings';
 import Prescriptions from './pages/Prescriptions';
+import Patients from './pages/Patients';
 
 import { ClinicProvider } from './context/ClinicContext';
 
@@ -26,12 +27,15 @@ function App() {
             <Route path="/reception" element={<ReceptionLogin />} />
             <Route path="/reception/dashboard" element={<ReceptionDashboard />} />
             <Route path="/reception/history" element={<History />} />
+            <Route path="/reception/patients" element={<Patients />} />
             
             {/* Doctor Routes */}
             <Route path="/doctor" element={<DoctorLogin />} />
             <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
             <Route path="/doctor/settings" element={<Settings />} />
             <Route path="/doctor/prescriptions" element={<Prescriptions />} />
+            <Route path="/doctor/patients" element={<Patients />} />
+            <Route path="/patients" element={<Patients />} />
             {/* TV Display Route */}
             <Route path="/display" element={<WaitingRoomDisplay />} />
           </Routes>

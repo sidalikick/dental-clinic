@@ -140,3 +140,48 @@ export const getBookingAvailability = async (date) => {
   return res.json();
 };
 
+// Patients / Customers API Helpers
+export const getPatients = async () => {
+  const res = await fetch(`${API_URL}/patients`);
+  if (!res.ok) throw new Error('Failed to fetch patients');
+  return res.json();
+};
+
+export const getPatientAppointments = async (id) => {
+  const res = await fetch(`${API_URL}/patients/${id}/appointments`);
+  if (!res.ok) throw new Error('Failed to fetch patient appointments');
+  return res.json();
+};
+
+export const createPatient = async (patientData) => {
+  const res = await fetch(`${API_URL}/patients`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patientData),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'تعذّر حفظ الزبون');
+  return data;
+};
+
+export const updatePatient = async (id, patientData) => {
+  const res = await fetch(`${API_URL}/patients/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patientData),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'تعذّر تحديث بيانات الزبون');
+  return data;
+};
+
+export const deletePatient = async (id) => {
+  const res = await fetch(`${API_URL}/patients/${id}`, {
+    method: 'DELETE',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || data.error || 'تعذّر حذف الزبون');
+  return data;
+};
+
+

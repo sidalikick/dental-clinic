@@ -244,6 +244,14 @@ export default function ReceptionDashboard() {
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
             <button 
+              onClick={() => navigate('/reception/patients')} 
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-white/10"
+              title="قائمة الزبائن"
+            >
+              <Users size={18} />
+              <span className="hidden md:inline">الزبائن</span>
+            </button>
+            <button 
               onClick={() => navigate('/reception/history')} 
               className="flex items-center gap-2 bg-white/10 hover:bg-white/20 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-white/10"
               title="الأرشيف"
