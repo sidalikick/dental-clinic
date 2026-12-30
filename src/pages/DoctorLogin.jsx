@@ -6,7 +6,21 @@ import { useClinic } from '../context/ClinicContext';
 export default function DoctorLogin() {
   const navigate = useNavigate();
   const { clinicInfo } = useClinic();
-  const [credentials, setCredentials] = useState({ username: '', password: '' });
+  const [credentials, setCredentials] = useState(() => {
+    try {
+      const savedUsername = localStorage.getItem('savedDoctorUsername') || '';
+      return { username: savedUsername, password: '' };
+    } catch {
+      return { username: '', password: '' };
+    }
+  });
+  const [rememberMe, setRememberMe] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem('savedDoctorUsername'));
+    } catch {
+      return false;
+    }
+  });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -25,6 +39,15 @@ export default function DoctorLogin() {
 
       if (res.ok) {
         if (data.role === 'doctor') {
+          try {
+            if (rememberMe) {
+              localStorage.setItem('savedDoctorUsername', credentials.username.trim());
+            } else {
+              localStorage.removeItem('savedDoctorUsername');
+            }
+          } catch {
+            // ignore storage errors
+          }
           localStorage.setItem('role', 'doctor');
           localStorage.setItem('user', JSON.stringify(data));
           navigate('/doctor/dashboard', { replace: true });
@@ -81,9 +104,11 @@ export default function DoctorLogin() {
                 <User size={17} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   id="doc-username"
+                  name="username"
+                  autoComplete="username"
                   type="text"
                   required
-                  autoFocus
+                  autoFocus={!credentials.username}
                   className="w-full h-12 bg-white border border-slate-300 rounded-xl pr-10 pl-4 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
                   value={credentials.username}
                   onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
@@ -100,6 +125,8 @@ export default function DoctorLogin() {
                 <Lock size={17} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
                   id="doc-password"
+                  name="password"
+                  autoComplete="current-password"
                   type="password"
                   required
                   className="w-full h-12 bg-white border border-slate-300 rounded-xl pr-10 pl-4 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
@@ -109,6 +136,26 @@ export default function DoctorLogin() {
                 />
               </div>
             </div>
+
+            <label className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 font-medium cursor-pointer select-none pt-0.5">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setRememberMe(checked);
+                  if (!checked) {
+                    try {
+                      localStorage.removeItem('savedDoctorUsername');
+                    } catch {
+                      // ignore storage errors
+                    }
+                  }
+                }}
+                className="w-4 h-4 rounded border-slate-300 text-teal-700 accent-teal-700 cursor-pointer"
+              />
+              <span>حفظ تفاصيل تسجيل الدخول (تذكّرني)</span>
+            </label>
 
             <button
               type="submit"
