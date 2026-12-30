@@ -234,15 +234,15 @@ export default function ReceptionDashboard() {
   return (
     <div className={`${printMode === 'ticket' ? 'print:min-h-0 print:bg-white' : 'min-h-screen bg-slate-50'} flex flex-col font-['Cairo']`}>
       {/* Header */}
-      <header className={`bg-secondary text-white shadow-md p-4 sticky top-0 z-30 ${printMode === 'report' ? 'print:hidden' : 'print:hidden'}`}>
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
-              <span className="font-bold text-lg md:text-xl">{clinicInfo.name}</span>
+      <header className={`bg-secondary text-white shadow-md p-3 sm:p-4 sticky top-0 z-30 ${printMode === 'report' ? 'print:hidden' : 'print:hidden'}`}>
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="bg-white/20 px-2.5 py-1.5 sm:p-2 rounded-lg backdrop-blur-sm min-w-0">
+              <span className="font-bold text-sm sm:text-lg md:text-xl truncate block">{clinicInfo.name}</span>
             </div>
-            <span className="hidden lg:inline font-medium opacity-90 text-sm">إدارة حجوزات العيادة</span>
+            <span className="hidden lg:inline font-medium opacity-90 text-sm shrink-0">إدارة حجوزات العيادة</span>
           </div>
-          <div className="flex items-center gap-2 md:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
             <button 
               onClick={() => navigate('/reception/history')} 
               className="flex items-center gap-2 bg-white/10 hover:bg-white/20 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-white/10"

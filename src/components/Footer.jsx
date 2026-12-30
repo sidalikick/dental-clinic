@@ -12,11 +12,11 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-slate-900 text-slate-300 py-8 mt-auto">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+    <footer className="bg-slate-900 text-slate-300 py-6 sm:py-8 mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 text-sm">
         <div>
-          <h3 className="text-xl font-bold text-white mb-4">{clinicInfo?.name || 'عيادة الأسنان'}</h3>
-          <p className="mb-4 text-slate-400 leading-relaxed">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-3 break-words">{clinicInfo?.name || 'عيادة الأسنان'}</h3>
+          <p className="mb-2 sm:mb-4 text-slate-400 leading-relaxed">
             نسعى لتقديم أفضل خدمات العناية بالأسنان والتجميل بأساليب حديثة وتقنيات متطورة لضمان راحتكم وابتسامتكم الساحرة.
           </p>
         </div>

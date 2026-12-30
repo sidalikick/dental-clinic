@@ -184,27 +184,27 @@ export default function PatientTracking() {
     <div className="flex-1 flex flex-col bg-slate-50 relative min-h-screen">
       <Navbar />
       
-      <main className="flex-1 max-w-4xl mx-auto px-6 py-12 w-full">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary mb-3">
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-12 w-full">
+        <div className="text-center mb-6 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary mb-2 sm:mb-3">
             متابعة حالة الحجز
           </h2>
-          <p className="text-slate-500">
+          <p className="text-sm sm:text-base text-slate-500">
             يمكنك الاستعلام عن حالة موعدك باستخدام الرقم المرجعي أو بياناتك الشخصية
           </p>
         </div>
 
         {/* Search Box */}
-        <div className="glass rounded-2xl p-4 mb-10 mx-auto max-w-2xl shadow-xl print:hidden">
-          <div className="flex gap-4 mb-6 border-b border-slate-200 pb-2">
+        <div className="glass rounded-2xl p-4 mb-6 sm:mb-10 mx-auto max-w-2xl shadow-xl print:hidden">
+          <div className="flex gap-2 sm:gap-4 mb-5 sm:mb-6 border-b border-slate-200 pb-2 overflow-x-auto">
             <button 
-              className={`pb-2 px-4 transition-colors font-semibold ${activeTab === 'ref' ? 'text-primary border-b-2 border-primary z-10' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`pb-2 px-3 sm:px-4 text-sm sm:text-base whitespace-nowrap transition-colors font-semibold ${activeTab === 'ref' ? 'text-primary border-b-2 border-primary z-10' : 'text-slate-400 hover:text-slate-600'}`}
               onClick={() => setActiveTab('ref')}
             >
               بالرقم المرجعي
             </button>
             <button 
-              className={`pb-2 px-4 transition-colors font-semibold ${activeTab === 'info' ? 'text-primary border-b-2 border-primary z-10' : 'text-slate-400 hover:text-slate-600'}`}
+              className={`pb-2 px-3 sm:px-4 text-sm sm:text-base whitespace-nowrap transition-colors font-semibold ${activeTab === 'info' ? 'text-primary border-b-2 border-primary z-10' : 'text-slate-400 hover:text-slate-600'}`}
               onClick={() => setActiveTab('info')}
             >
               بالاسم ورقم الهاتف
@@ -261,30 +261,30 @@ export default function PatientTracking() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white rounded-3xl p-8 shadow-2xl border border-slate-100"
+            className="bg-white rounded-3xl p-5 sm:p-8 shadow-2xl border border-slate-100"
           >
-            <div className="flex flex-col md:flex-row justify-between items-start gap-8">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-6 sm:gap-8">
               
-              <div className="flex-1 w-full space-y-6">
+              <div className="flex-1 w-full space-y-5 sm:space-y-6">
                 <div>
                   <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">الرقم المرجعي (Reference ID)</div>
-                  <div className="text-2xl font-bold font-mono text-slate-800 bg-slate-100 inline-block px-4 py-1 rounded-lg border border-slate-200">
+                  <div className="text-xl sm:text-2xl font-bold font-mono text-slate-800 bg-slate-100 inline-block px-4 py-1 rounded-lg border border-slate-200">
                     {foundApp.id}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <div>
                     <div className="text-xs font-bold text-slate-400 mb-1">اسم المريض</div>
-                    <div className="font-semibold text-lg text-slate-700">{foundApp.patientName}</div>
+                    <div className="font-semibold text-base sm:text-lg text-slate-700 break-words">{foundApp.patientName}</div>
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-400 mb-1">رقم الهاتف</div>
-                    <div className="font-semibold text-lg text-slate-700 dir-ltr text-right">{foundApp.phone}</div>
+                    <div className="font-semibold text-base sm:text-lg text-slate-700 dir-ltr text-right">{foundApp.phone}</div>
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-400 mb-1">الخدمة المطلوبة</div>
-                    <div className="font-semibold text-lg text-slate-700">{foundApp.service}</div>
+                    <div className="font-semibold text-base sm:text-lg text-slate-700">{foundApp.service}</div>
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-400 mb-1">حالة الموعد</div>
@@ -296,24 +296,24 @@ export default function PatientTracking() {
                   </div>
                 </div>
 
-                <div className="bg-slate-50 rounded-2xl p-4 flex items-center gap-4 border border-slate-100">
-                  <div className="bg-white p-3 rounded-full shadow-sm text-primary">
-                    <Calendar size={24} />
+                <div className="bg-slate-50 rounded-2xl p-4 flex flex-wrap items-center gap-3 sm:gap-4 border border-slate-100">
+                  <div className="bg-white p-2.5 sm:p-3 rounded-full shadow-sm text-primary shrink-0">
+                    <Calendar size={22} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-bold text-slate-400 mb-0.5">موعد الحجز</div>
-                    <div className="font-bold text-slate-800">
-                      {foundApp.date} <span className="mx-2 text-slate-300">|</span> الساعة {foundApp.time}
+                    <div className="font-bold text-sm sm:text-base text-slate-800 break-words">
+                      {foundApp.date} <span className="mx-1.5 sm:mx-2 text-slate-300">|</span> الساعة {foundApp.time}
                     </div>
                   </div>
                 </div>
 
                 {foundApp.status !== 'منجز' && foundApp.status !== 'ملغى' && (
-                  <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-8">
-                    <div className="bg-gradient-to-r from-primary to-secondary px-6 py-4 flex items-center justify-between">
+                  <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-4 sm:mb-8">
+                    <div className="bg-gradient-to-r from-primary to-secondary px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-white">
                         <Users size={20} />
-                        <span className="font-bold">حالة الطابور المباشرة</span>
+                        <span className="font-bold text-sm sm:text-base">حالة الطابور المباشرة</span>
                       </div>
                       <div className="flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs text-white backdrop-blur-md">
                         <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
@@ -321,18 +321,18 @@ export default function PatientTracking() {
                       </div>
                     </div>
                     
-                    <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x md:divide-x-reverse divide-slate-100">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-slate-100">
                       {/* Your Number */}
-                      <div className="p-8 text-center flex flex-col items-center justify-center bg-slate-50/50">
+                      <div className="p-5 sm:p-8 text-center flex flex-col items-center justify-center bg-slate-50/50">
                         <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">رقمك الخاص</div>
-                        <div className="text-5xl font-black text-secondary">#{foundApp.queueNumber}</div>
+                        <div className="text-4xl sm:text-5xl font-black text-secondary">#{foundApp.queueNumber}</div>
                         <div className="text-slate-500 text-xs mt-2">ترتيبك في حجز اليوم</div>
                       </div>
                       
                       {/* Current Number */}
-                      <div className="p-8 text-center flex flex-col items-center justify-center bg-white">
+                      <div className="p-5 sm:p-8 text-center flex flex-col items-center justify-center bg-white">
                         <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">الرقم الحالي عند الطبيب</div>
-                        <div className="text-5xl font-black text-primary">
+                        <div className="text-4xl sm:text-5xl font-black text-primary">
                           {foundApp.currentActiveNumber ? `#${foundApp.currentActiveNumber}` : '--'}
                         </div>
                         <div className="text-slate-500 text-xs mt-2">
@@ -341,9 +341,9 @@ export default function PatientTracking() {
                       </div>
                       
                       {/* Remaining Turns */}
-                      <div className="p-8 text-center flex flex-col items-center justify-center bg-slate-50/50">
+                      <div className="p-5 sm:p-8 text-center flex flex-col items-center justify-center bg-slate-50/50">
                         <div className="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">المتبقي لدورك</div>
-                        <div className="text-5xl font-black text-amber-500">
+                        <div className="text-4xl sm:text-5xl font-black text-amber-500">
                           {foundApp.status === 'جاري الكشف' ? '0' : foundApp.waitingCount}
                         </div>
                         <div className="text-slate-500 text-xs mt-2">

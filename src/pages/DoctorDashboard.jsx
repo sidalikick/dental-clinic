@@ -230,28 +230,32 @@ export default function DoctorDashboard() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
-      <header className="bg-primary text-white shadow-md p-4 sticky top-0 z-30 print:hidden">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
-              <span className="font-bold text-xl">بوابة الطبيب</span>
+      <header className="bg-primary text-white shadow-md p-3 sm:p-4 sticky top-0 z-30 print:hidden">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+          <div className="flex items-center justify-between sm:justify-start gap-3">
+            <div className="bg-white/20 px-3 py-1.5 sm:p-2 rounded-lg backdrop-blur-sm">
+              <span className="font-bold text-base sm:text-xl">بوابة الطبيب</span>
             </div>
             <div className="hidden md:flex flex-col border-r border-white/20 pr-4">
               <span className="text-xs opacity-70 font-bold">الوقت الحالي</span>
               <span className="font-mono text-sm font-bold">{currentTime.toLocaleTimeString('en-US', { hour12: false })}</span>
             </div>
+            <button onClick={handleLogout} className="sm:hidden flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 px-3 py-1.5 rounded-lg transition-colors font-semibold text-xs border border-rose-500/30">
+              <LogOut size={16} />
+              خروج
+            </button>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button 
               onClick={handleNext}
-              className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl transition-all active:scale-95 font-bold text-sm shadow-lg border border-emerald-400"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-3 sm:px-5 py-2 rounded-xl transition-all active:scale-95 font-bold text-xs sm:text-sm shadow-lg border border-emerald-400"
             >
               <ChevronLeftCircle size={18} />
               استدعاء التالي
             </button>
             <button 
               onClick={() => navigate('/reception/history')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
               title="الأرشيف والسجلات"
             >
               <FileText size={18} />
@@ -259,14 +263,14 @@ export default function DoctorDashboard() {
             </button>
             <button 
               onClick={() => window.open('/display', '_blank')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
               title="شاشة الانتظار"
             >
               <Monitor size={16} />
             </button>
             <button 
               onClick={() => navigate('/doctor/settings')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
               title="الإعدادات"
             >
               <SettingsIcon size={18} />
@@ -274,13 +278,13 @@ export default function DoctorDashboard() {
             </button>
             <button 
               onClick={() => navigate('/doctor/prescriptions')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
+              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 px-2.5 sm:px-3 py-2 rounded-lg transition-colors font-semibold text-sm border border-white/10"
               title="قوالب الوصفات الطبية"
             >
               <FileText size={18} />
               <span className="hidden lg:inline">الوصفات الطبية</span>
             </button>
-            <button onClick={handleLogout} className="flex items-center gap-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-100 px-4 py-2 rounded-lg transition-colors font-semibold text-sm border border-rose-500/20">
+            <button onClick={handleLogout} className="hidden sm:flex items-center gap-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-100 px-4 py-2 rounded-lg transition-colors font-semibold text-sm border border-rose-500/20">
               <LogOut size={18} />
               خروج
             </button>
@@ -288,11 +292,11 @@ export default function DoctorDashboard() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto p-6 flex flex-col gap-6 w-full">
+      <main className="flex-1 max-w-7xl mx-auto p-4 sm:p-6 flex flex-col gap-5 sm:gap-6 w-full">
         
         {/* Doctor Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="glass p-5 rounded-3xl border-l-4 border-indigo-500 shadow-xl">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="glass p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border-l-4 border-indigo-500 shadow-xl">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-xs font-bold text-slate-500 mb-1">صافي أرباح العيادة (اليوم)</p>
@@ -368,18 +372,18 @@ export default function DoctorDashboard() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-fit print:hidden">
+        <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full sm:w-fit print:hidden">
           <button 
             onClick={() => setActiveTab('waiting')}
-            className={`px-8 py-2.5 rounded-xl text-sm font-black transition-all ${activeTab === 'waiting' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex-1 sm:flex-none px-3 sm:px-8 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all ${activeTab === 'waiting' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-800'}`}
           >
             بانتظار الكشف ({waitingApps.length})
           </button>
           <button 
             onClick={() => setActiveTab('completed')}
-            className={`px-8 py-2.5 rounded-xl text-sm font-black transition-all ${activeTab === 'completed' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex-1 sm:flex-none px-3 sm:px-8 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all ${activeTab === 'completed' ? 'bg-white shadow-md text-primary' : 'text-slate-500 hover:text-slate-800'}`}
           >
-            المرضى المنجزون اليوم ({completedApps.length})
+            المنجزون اليوم ({completedApps.length})
           </button>
         </div>
 
@@ -509,22 +513,22 @@ export default function DoctorDashboard() {
 
       {/* Notes & Medical History Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-[2.5rem] w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh] print:max-h-none print:shadow-none print:w-full print:m-0 print-modal-box">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl sm:rounded-[2.5rem] w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col max-h-[94vh] sm:max-h-[90vh] print:max-h-none print:shadow-none print:w-full print:m-0 print-modal-box">
             
             {/* Modal Header */}
-            <div className="bg-slate-50 px-8 py-6 border-b border-slate-200 flex justify-between items-center print:hidden">
-              <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-2xl text-primary">
-                  <FileText size={24} />
+            <div className="bg-slate-50 px-4 sm:px-8 py-4 sm:py-6 border-b border-slate-200 flex justify-between items-center gap-3 print:hidden">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="bg-primary/10 p-2 sm:p-3 rounded-xl sm:rounded-2xl text-primary shrink-0">
+                  <FileText size={20} className="sm:w-6 sm:h-6" />
                 </div>
-                <div>
-                  <h3 className="font-black text-xl text-slate-800">الملف الطبي للمريض</h3>
-                  <p className="text-slate-500 text-sm font-medium">{selectedApp.patientName} | {selectedApp.phone}</p>
+                <div className="min-w-0">
+                  <h3 className="font-black text-base sm:text-xl text-slate-800 truncate">الملف الطبي للمريض</h3>
+                  <p className="text-slate-500 text-xs sm:text-sm font-medium truncate">{selectedApp.patientName} | {selectedApp.phone}</p>
                 </div>
               </div>
-              <button onClick={() => setSelectedApp(null)} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400">
-                <XCircle size={28} />
+              <button onClick={() => setSelectedApp(null)} className="p-1.5 sm:p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400 shrink-0">
+                <XCircle size={26} />
               </button>
             </div>
 
@@ -697,12 +701,12 @@ export default function DoctorDashboard() {
             </div>
 
 
-            <div className="flex-1 overflow-y-auto p-8 flex flex-col md:flex-row gap-8 print:hidden">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col md:flex-row gap-6 sm:gap-8 print:hidden">
               {/* Left Column: Form */}
-              <div className="flex-1 space-y-6 print:w-full">
+              <div className="flex-1 space-y-5 sm:space-y-6 print:w-full">
                 
                 {/* Patient Editable Details */}
-                <div className="grid grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-200">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 mb-1">الاسم واللقب</label>
                     <input 
@@ -734,16 +738,16 @@ export default function DoctorDashboard() {
                 </div>
 
                 <div className="print:hidden">
-                   <div className="flex bg-slate-100 p-1 rounded-xl mb-4 w-fit">
+                   <div className="flex bg-slate-100 p-1 rounded-xl mb-4 w-full sm:w-fit">
                       <button 
                         onClick={() => setShowPrescription(false)}
-                        className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${!showPrescription ? 'bg-white shadow-md text-primary' : 'text-slate-500'}`}
+                        className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${!showPrescription ? 'bg-white shadow-md text-primary' : 'text-slate-500'}`}
                       >
                         الملاحظات الطبية
                       </button>
                       <button 
                         onClick={() => setShowPrescription(true)}
-                        className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${showPrescription ? 'bg-white shadow-md text-primary' : 'text-slate-500'}`}
+                        className={`flex-1 sm:flex-none px-4 sm:px-6 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${showPrescription ? 'bg-white shadow-md text-primary' : 'text-slate-500'}`}
                       >
                         وصفة طبية
                       </button>
@@ -756,7 +760,7 @@ export default function DoctorDashboard() {
                       <label className="block text-sm font-bold text-slate-700 mb-2">التشخيص وخطة العلاج</label>
                       <textarea 
                         rows="8"
-                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-5 outline-none focus:border-primary transition-all resize-none font-medium leading-relaxed"
+                        className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 sm:p-5 outline-none focus:border-primary transition-all resize-none font-medium leading-relaxed"
                         placeholder="اكتب تفاصيل الزيارة، الإجراءات التي تمت، والتوصيات..."
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
@@ -770,9 +774,9 @@ export default function DoctorDashboard() {
                       الوصفة الطبية (Rx)
                     </label>
 
-                     <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-2xl p-4 relative">
+                     <div className="space-y-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 relative">
                       <span className="text-xs text-slate-500 font-bold block mb-1">إضافة دواء للوصفة (إكمال تلقائي):</span>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="relative">
                           <input 
                             type="text"
@@ -863,8 +867,8 @@ export default function DoctorDashboard() {
                           )}
                         </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="col-span-1">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="sm:col-span-1">
                           <input 
                             type="text"
                             placeholder="المدة (أيام)"
@@ -873,7 +877,7 @@ export default function DoctorDashboard() {
                             className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-primary transition-all font-semibold"
                           />
                         </div>
-                        <div className="col-span-2 flex gap-2">
+                        <div className="sm:col-span-2 flex gap-2">
                           <input 
                             type="text"
                             placeholder="ملاحظات..."
@@ -884,7 +888,7 @@ export default function DoctorDashboard() {
                           <button
                             type="button"
                             onClick={handleAddMedication}
-                            className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all"
+                            className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0"
                           >
                             إضافة
                           </button>
@@ -894,7 +898,7 @@ export default function DoctorDashboard() {
 
                     <textarea 
                       rows="8"
-                      className="w-full bg-blue-50/30 border-2 border-blue-100 rounded-2xl p-5 outline-none focus:border-primary transition-all resize-none font-mono text-blue-900 leading-relaxed"
+                      className="w-full bg-blue-50/30 border-2 border-blue-100 rounded-2xl p-4 sm:p-5 outline-none focus:border-primary transition-all resize-none font-mono text-sm sm:text-base text-blue-900 leading-relaxed"
                       placeholder="1. Amoxicillin 500mg - 3 times daily&#10;2. Paracetamol 500mg - When needed"
                       value={prescription}
                       onChange={(e) => setPrescription(e.target.value)}
@@ -903,7 +907,7 @@ export default function DoctorDashboard() {
                 )}
                 
                 <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-start gap-3 print:hidden">
-                  <AlertCircle size={20} className="text-amber-500 mt-0.5" />
+                  <AlertCircle size={20} className="text-amber-500 mt-0.5 shrink-0" />
                   <p className="text-xs text-amber-700 leading-relaxed font-medium">
                     سيتم حفظ هذه البيانات في سجل المريض الدائم. تأكد من مراجعة الملاحظات قبل الحفظ والإغلاق.
                   </p>
@@ -945,21 +949,19 @@ export default function DoctorDashboard() {
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-slate-50 px-8 py-6 border-t border-slate-200 flex flex-wrap justify-between items-center gap-4">
-              <div className="flex gap-3">
-                <button 
-                  onClick={handlePrintPrescription}
-                  className="px-6 py-2.5 font-bold bg-slate-800 text-white hover:bg-slate-700 rounded-xl transition-all flex items-center gap-2"
-                >
-                  طباعة الوصفة
-                </button>
-              </div>
-              <div className="flex gap-3">
-                <button onClick={() => setSelectedApp(null)} className="px-6 py-2.5 font-bold text-slate-500 hover:bg-slate-200 rounded-xl transition-colors">
+            <div className="bg-slate-50 px-4 sm:px-8 py-4 sm:py-6 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 print:hidden">
+              <button 
+                onClick={handlePrintPrescription}
+                className="w-full sm:w-auto px-5 py-2.5 text-sm font-bold bg-slate-800 text-white hover:bg-slate-700 rounded-xl transition-all flex items-center justify-center gap-2"
+              >
+                طباعة الوصفة
+              </button>
+              <div className="flex gap-2 sm:gap-3">
+                <button onClick={() => setSelectedApp(null)} className="flex-1 sm:flex-none px-4 sm:px-6 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-200 rounded-xl transition-colors">
                   تجاهل
                 </button>
-                <button onClick={saveNotes} className="px-8 py-2.5 font-bold bg-primary text-white hover:bg-primary/90 rounded-xl transition-all">
-                  حفظ السجل وإنهاء الموعد
+                <button onClick={saveNotes} className="flex-1 sm:flex-none px-4 sm:px-8 py-2.5 text-sm font-bold bg-primary text-white hover:bg-primary/90 rounded-xl transition-all">
+                  حفظ وإنهاء
                 </button>
               </div>
             </div>

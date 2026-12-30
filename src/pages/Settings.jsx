@@ -479,145 +479,145 @@ export default function Settings() {
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans p-4 md:p-8">
       {/* Header */}
-      <div className="max-w-6xl mx-auto mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Link to="/doctor/dashboard" className="p-2 bg-white rounded-xl shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors">
-            <ArrowRight size={24} className="text-slate-600" />
+      <div className="max-w-6xl mx-auto mb-5 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link to="/doctor/dashboard" className="p-2 bg-white rounded-xl shadow-sm border border-slate-200 hover:bg-slate-50 transition-colors shrink-0">
+            <ArrowRight size={22} className="text-slate-600" />
           </Link>
-          <div>
-            <h1 className="text-3xl font-extrabold text-slate-800 flex items-center gap-3">
-              <SettingsIcon className="text-primary" size={32} />
-              إعدادات العيادة
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-3xl font-extrabold text-slate-800 flex items-center gap-2 sm:gap-3">
+              <SettingsIcon className="text-primary shrink-0" size={26} />
+              <span className="truncate">إعدادات العيادة</span>
             </h1>
-            <p className="text-slate-500 mt-1">إدارة الموظفين والحماية وشاشة العرض</p>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 sm:mt-1">إدارة الموظفين والحماية وشاشة العرض</p>
           </div>
         </div>
 
         {message.text && (
-          <div className={`flex items-center gap-2 px-6 py-3 rounded-2xl shadow-lg animate-in fade-in slide-in-from-top-4 duration-300 ${
+          <div className={`flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl shadow-lg text-sm animate-in fade-in slide-in-from-top-4 duration-300 ${
             message.type === 'error' ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
           }`}>
-            {message.type === 'error' ? <AlertCircle size={20} /> : <CheckCircle2 size={20} />}
+            {message.type === 'error' ? <AlertCircle size={18} className="shrink-0" /> : <CheckCircle2 size={18} className="shrink-0" />}
             <span className="font-bold">{message.text}</span>
           </div>
         )}
       </div>
 
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Navigation Sidebar */}
-        <div className="lg:col-span-1 space-y-2">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 sm:gap-8">
+        {/* Navigation Sidebar (Horizontal scrollable tabs on mobile) */}
+        <div className="lg:col-span-1 flex overflow-x-auto lg:flex-col gap-2 pb-2 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0">
           <button 
             onClick={() => setActiveTab('ticker')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'ticker' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'ticker' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Megaphone size={20} />
+            <Megaphone size={18} className="shrink-0" />
             شريط الأخبار
           </button>
           <button 
             onClick={() => setActiveTab('video')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'video' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'video' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Video size={20} />
+            <Video size={18} className="shrink-0" />
             إعدادات شاشة العرض
           </button>
           <button 
             onClick={() => setActiveTab('users')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'users' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'users' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Users size={20} />
+            <Users size={18} className="shrink-0" />
             إدارة الموظفين
           </button>
           <button 
             onClick={() => setActiveTab('security')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'security' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'security' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <ShieldCheck size={20} />
+            <ShieldCheck size={18} className="shrink-0" />
             الحماية والخصوصية
           </button>
           <button 
             onClick={() => setActiveTab('branding')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'branding' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'branding' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Palette size={20} />
+            <Palette size={18} className="shrink-0" />
             تصميم وبيانات العيادة
           </button>
           <button 
             onClick={() => setActiveTab('prescription')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'prescription' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'prescription' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <FileText size={20} />
+            <FileText size={18} className="shrink-0" />
             إعدادات الوصفة الطبية (A5)
           </button>
           <button 
             onClick={() => setActiveTab('services')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'services' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'services' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Stethoscope size={20} />
+            <Stethoscope size={18} className="shrink-0" />
             الخدمات والأسعار
           </button>
           <button 
             onClick={() => setActiveTab('booking')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'booking' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'booking' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <CalendarDays size={20} />
+            <CalendarDays size={18} className="shrink-0" />
             إعدادات الحجز
           </button>
           <button 
             onClick={() => setActiveTab('analytics')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'analytics' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'analytics' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <TrendingUp size={20} />
+            <TrendingUp size={18} className="shrink-0" />
             إحصائيات وتحليلات
           </button>
           <button 
             onClick={() => setActiveTab('phone')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'phone' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'phone' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Smartphone size={20} />
+            <Smartphone size={18} className="shrink-0" />
             الاتصال بالهاتف
           </button>
           <button 
             onClick={() => setActiveTab('backup')}
-            className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold transition-all ${
-              activeTab === 'backup' ? 'bg-primary text-white shadow-xl shadow-primary/20 scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
+            className={`shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold transition-all ${
+              activeTab === 'backup' ? 'bg-primary text-white shadow-lg shadow-primary/20 lg:scale-[1.02]' : 'bg-white text-slate-600 hover:bg-slate-50'
             }`}
           >
-            <Database size={20} />
+            <Database size={18} className="shrink-0" />
             النسخ الاحتياطي (Excel)
           </button>
           <button 
             onClick={() => navigate('/doctor/prescriptions')}
-            className="w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold bg-white text-slate-600 hover:bg-slate-50 transition-all border border-dashed border-slate-200"
+            className="shrink-0 lg:w-full whitespace-nowrap flex items-center gap-2 lg:gap-3 px-4 py-2.5 lg:px-6 lg:py-4 rounded-xl lg:rounded-2xl text-xs lg:text-base font-bold bg-white text-slate-600 hover:bg-slate-50 transition-all border border-dashed border-slate-200"
           >
-            <SettingsIcon size={20} className="text-emerald-500" />
+            <SettingsIcon size={18} className="text-emerald-500 shrink-0" />
             قائمة الوصفات الجاهزة
           </button>
 
         </div>
 
         {/* Content Area */}
-        <div className="lg:col-span-3">
-          <div className="bg-white/80 backdrop-blur-xl rounded-[2.5rem] border border-white p-6 md:p-10 shadow-2xl shadow-slate-200/50 min-h-[600px]">
+        <div className="lg:col-span-3 min-w-0">
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-[2.5rem] border border-white p-4 sm:p-6 md:p-10 shadow-2xl shadow-slate-200/50 lg:min-h-[600px]">
             
             {/* News Ticker Tab */}
             {activeTab === 'ticker' && (
@@ -767,8 +767,8 @@ export default function Settings() {
                     <Users size={18} className="text-primary" />
                     الموظفون المسجلون
                   </h3>
-                  <div className="overflow-hidden rounded-[1.5rem] border border-slate-100">
-                    <table className="w-full text-right">
+                  <div className="overflow-x-auto rounded-2xl sm:rounded-[1.5rem] border border-slate-100">
+                    <table className="w-full text-right min-w-[460px]">
                       <thead className="bg-slate-50 text-slate-500 text-sm font-bold">
                         <tr>
                           <th className="px-6 py-4">الاسم الكامل</th>
@@ -1202,8 +1202,8 @@ export default function Settings() {
                     <Stethoscope size={18} className="text-primary" />
                     قائمة الخدمات الحالية
                   </h3>
-                  <div className="overflow-hidden rounded-[1.5rem] border border-slate-100">
-                    <table className="w-full text-right">
+                  <div className="overflow-x-auto rounded-2xl sm:rounded-[1.5rem] border border-slate-100">
+                    <table className="w-full text-right min-w-[460px]">
                       <thead className="bg-slate-50 text-slate-500 text-sm font-bold">
                         <tr>
                           <th className="px-6 py-4">اسم الخدمة</th>

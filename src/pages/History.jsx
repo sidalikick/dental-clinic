@@ -91,23 +91,23 @@ export default function History() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       {/* Header */}
-      <header className="bg-slate-800 text-white shadow-lg p-4 sticky top-0 z-20 print:hidden">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center gap-4">
+      <header className="bg-slate-800 text-white shadow-lg p-3 sm:p-4 sticky top-0 z-20 print:hidden">
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <button 
               onClick={handleBack} 
-              className="p-2 hover:bg-white/10 rounded-full transition-colors"
+              className="p-2 hover:bg-white/10 rounded-full transition-colors shrink-0"
             >
-              <ArrowRight size={24} />
+              <ArrowRight size={22} />
             </button>
-            <div>
-              <h1 className="text-xl font-bold">أرشيف الحجوزات والسجلات</h1>
-              <p className="text-xs text-slate-400">البحث التاريخي المتقدم في قاعدة البيانات</p>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-bold truncate">أرشيف الحجوزات والسجلات</h1>
+              <p className="text-[11px] sm:text-xs text-slate-400 truncate">البحث التاريخي المتقدم في قاعدة البيانات</p>
             </div>
           </div>
           
-          <div className="flex gap-3">
-             <button onClick={handlePrint} className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-xl flex items-center gap-2 transition-colors font-semibold">
+          <div className="flex gap-2 shrink-0">
+             <button onClick={handlePrint} className="bg-white/10 hover:bg-white/20 p-2 sm:px-4 sm:py-2 rounded-xl flex items-center gap-2 transition-colors font-semibold text-sm">
                <Printer size={18} />
                <span className="hidden md:inline">طباعة الأرشيف</span>
              </button>
@@ -115,16 +115,16 @@ export default function History() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto p-6 w-full flex flex-col gap-6">
+      <main className="flex-1 max-w-7xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-5 sm:gap-6">
         
         {/* Advanced Filter Panel */}
-        <div className="glass rounded-3xl p-6 shadow-xl border border-white/20 print:hidden">
-          <div className="flex items-center gap-2 mb-6 text-slate-700">
+        <div className="glass rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-white/20 print:hidden">
+          <div className="flex items-center gap-2 mb-4 sm:mb-6 text-slate-700">
             <Filter size={20} className="text-indigo-500" />
-            <h2 className="font-bold">خيارات الفلترة المتقدمة</h2>
+            <h2 className="font-bold text-sm sm:text-base">خيارات الفلترة المتقدمة</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {/* Text Search */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-500 pr-1">البحث بالبيانات</label>
@@ -537,23 +537,23 @@ export default function History() {
             </div>
 
             {/* Screen Preview */}
-            <div className="p-8 space-y-4 print:hidden">
-              <div className="bg-blue-50/40 border border-blue-100 rounded-2xl p-6">
-                <div className="text-primary font-serif italic font-extrabold text-2xl mb-2">Rx</div>
-                <div className="font-mono text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+            <div className="p-4 sm:p-8 space-y-4 print:hidden">
+              <div className="bg-blue-50/40 border border-blue-100 rounded-2xl p-4 sm:p-6">
+                <div className="text-primary font-serif italic font-extrabold text-xl sm:text-2xl mb-2">Rx</div>
+                <div className="font-mono text-xs sm:text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
                   {selectedApp.prescription}
                 </div>
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="bg-slate-50 px-8 py-6 border-t border-slate-200 flex justify-between items-center print:hidden">
-              <button onClick={() => setSelectedApp(null)} className="px-6 py-2.5 font-bold text-slate-500 hover:bg-slate-200 rounded-xl transition-colors">
+            <div className="bg-slate-50 px-4 sm:px-8 py-4 sm:py-6 border-t border-slate-200 flex justify-between items-center gap-3 print:hidden">
+              <button onClick={() => setSelectedApp(null)} className="px-4 sm:px-6 py-2.5 text-sm font-bold text-slate-500 hover:bg-slate-200 rounded-xl transition-colors">
                 إغلاق
               </button>
               <button 
                 onClick={() => window.print()}
-                className="px-8 py-2.5 font-bold bg-primary text-white hover:bg-primary/90 rounded-xl transition-all flex items-center gap-2"
+                className="px-5 sm:px-8 py-2.5 text-sm font-bold bg-primary text-white hover:bg-primary/90 rounded-xl transition-all flex items-center gap-2"
               >
                 <Printer size={16} />
                 طباعة الآن

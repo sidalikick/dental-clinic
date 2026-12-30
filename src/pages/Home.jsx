@@ -97,37 +97,37 @@ export default function Home() {
 
       <Navbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-6 py-12 flex flex-col lg:flex-row items-center gap-12 z-10 w-full">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 z-10 w-full">
         
         {/* Right side - Hero Text */}
         <motion.div 
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6 }}
-          className="flex-1"
+          className="flex-1 w-full text-center lg:text-right"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-semibold mb-6">
+          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm mb-4 sm:mb-6">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
             عيادة رائدة في طب الأسنان
           </div>
-          <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6 text-slate-800">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-4 sm:mb-6 text-slate-800">
             ابتسامة صحية، <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-l from-secondary to-primary">
               لحياة أكثر إشراقاً
             </span>
           </h1>
-          <p className="text-lg text-slate-600 mb-8 leading-relaxed max-w-lg">
+          <p className="text-base sm:text-lg text-slate-600 mb-6 sm:mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0">
             احجز موعدك الآن بكل سهولة دون الحاجة لإنشاء حساب. احصل على رقم استمارة خاص بك لمتابعة حالة حجزك في أي وقت.
           </p>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 mb-8 text-center text-sm font-semibold text-slate-700">
-            <div className="glass p-4 rounded-2xl flex flex-col items-center gap-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 mb-4 sm:mb-8 max-w-md mx-auto lg:mx-0 text-center text-xs sm:text-sm font-semibold text-slate-700">
+            <div className="glass p-3 sm:p-4 rounded-2xl flex flex-col items-center gap-2">
               <div className="w-10 h-10 rounded-full bg-secondary/20 text-secondary flex items-center justify-center">
                 <Stethoscope size={20} />
               </div>
               أطباء مختصون
             </div>
-            <div className="glass p-4 rounded-2xl flex flex-col items-center gap-2">
+            <div className="glass p-3 sm:p-4 rounded-2xl flex flex-col items-center gap-2">
               <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center">
                 <Calendar size={20} />
               </div>
@@ -143,12 +143,12 @@ export default function Home() {
           transition={{ duration: 0.6, delay: 0.2 }}
           className="w-full max-w-md"
         >
-          <div className="glass-premium rounded-3xl p-8 relative overflow-hidden text-white border-t border-white/20">
+          <div className="glass-premium rounded-3xl p-5 sm:p-8 relative overflow-hidden text-white border-t border-white/20">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/30 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-secondary/20 blur-2xl rounded-full translate-y-1/2 -translate-x-1/2"></div>
             
-            <h2 className="text-2xl font-bold mb-2">حجز موعد سريع</h2>
-            <p className="text-slate-400 text-sm mb-6">ادخل بياناتك فقط وسنصدر لك رقماً مرجعياً</p>
+            <h2 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">حجز موعد سريع</h2>
+            <p className="text-slate-400 text-xs sm:text-sm mb-5 sm:mb-6">ادخل بياناتك فقط وسنصدر لك رقماً مرجعياً</p>
 
             <form onSubmit={handleSubmit} className="space-y-4 relative z-10">
               <div>
