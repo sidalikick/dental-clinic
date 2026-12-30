@@ -6,6 +6,7 @@ import {
   Search,
   UserPlus,
   Phone,
+  MessageCircle,
   Calendar,
   FileText,
   Edit3,
@@ -17,6 +18,7 @@ import {
   Clock
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
+import { useClinic } from '../context/ClinicContext';
 import {
   getPatients,
   getPatientAppointments,
@@ -27,8 +29,22 @@ import {
 
 const EMPTY_FORM = { name: '', phone: '', age: '', notes: '' };
 
+const getTelUrl = (phone = '') => `tel:${String(phone).replace(/[\s-]/g, '')}`;
+
+const getWhatsAppUrl = (phone = '', patientName = '', clinicName = 'عيادة الأسنان') => {
+  let digits = String(phone).replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.startsWith('0')) digits = `213${digits.slice(1)}`;
+  else if (!digits.startsWith('213') && digits.length === 9) digits = `213${digits}`;
+
+  const text = `مرحباً ${patientName}، نتواصل معكم من ${clinicName}.`;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+};
+
 export default function Patients() {
   const navigate = useNavigate();
+  const { clinicInfo } = useClinic();
+  const clinicName = clinicInfo?.name || 'عيادة الأسنان';
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -358,7 +374,7 @@ export default function Patients() {
                           )}
                         </td>
                         <td className="px-5 py-4 font-mono text-slate-700" dir="ltr">
-                          <a href={`tel:${p.phone}`} className="hover:text-teal-700">
+                          <a href={getTelUrl(p.phone)} className="hover:text-teal-700">
                             {p.phone}
                           </a>
                         </td>
@@ -384,6 +400,22 @@ export default function Patients() {
                         </td>
                         <td className="px-5 py-4">
                           <div className="flex items-center justify-center gap-1.5">
+                            <a
+                              href={getTelUrl(p.phone)}
+                              className="p-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+                              title="اتصال هاتفي"
+                            >
+                              <Phone size={15} />
+                            </a>
+                            <a
+                              href={getWhatsAppUrl(p.phone, p.name, clinicName)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition"
+                              title="إرسال رسالة واتساب"
+                            >
+                              <MessageCircle size={15} />
+                            </a>
                             <button
                               type="button"
                               onClick={() => openHistoryModal(p)}
@@ -460,7 +492,26 @@ export default function Patients() {
                       </p>
                     )}
 
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <a
+                        href={getTelUrl(p.phone)}
+                        className="h-9 rounded-lg bg-slate-900 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                      >
+                        <Phone size={14} />
+                        اتصال
+                      </a>
+                      <a
+                        href={getWhatsAppUrl(p.phone, p.name, clinicName)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="h-9 rounded-lg bg-emerald-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                      >
+                        <MessageCircle size={14} />
+                        واتساب
+                      </a>
+                    </div>
+
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => openHistoryModal(p)}
@@ -611,6 +662,26 @@ export default function Patients() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
+              {/* Quick Call & WhatsApp Bar */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <a
+                  href={getTelUrl(selectedPatient.phone)}
+                  className="h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+                >
+                  <Phone size={15} />
+                  اتصال هاتفي
+                </a>
+                <a
+                  href={getWhatsAppUrl(selectedPatient.phone, selectedPatient.name, clinicName)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition"
+                >
+                  <MessageCircle size={15} />
+                  رسالة واتساب
+                </a>
+              </div>
+
               {selectedPatient.notes && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900">
                   <strong className="block mb-0.5">ملاحظات دائمة:</strong>
