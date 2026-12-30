@@ -560,16 +560,9 @@ export default function Home() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5 gap-2">
-                    <label htmlFor="service" className="block text-xs font-bold text-slate-700">
-                      نوع الخدمة
-                    </label>
-                    {selectedService && Number(selectedService.price) > 0 && (
-                      <span className="text-xs font-semibold text-teal-700">
-                        {Number(selectedService.price).toLocaleString()} د.ج
-                      </span>
-                    )}
-                  </div>
+                  <label htmlFor="service" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    نوع الخدمة
+                  </label>
                   <select
                     id="service"
                     name="service"
@@ -646,13 +639,7 @@ export default function Home() {
                         </span>
                         <span className="font-bold text-sm sm:text-base truncate">{s.name}</span>
                       </span>
-                      {Number(s.price) > 0 ? (
-                        <span className="text-xs sm:text-sm font-bold text-slate-600 shrink-0">
-                          {Number(s.price).toLocaleString()} د.ج
-                        </span>
-                      ) : (
-                        <ChevronLeft size={16} className="text-slate-400 shrink-0" />
-                      )}
+                      <ChevronLeft size={16} className="text-slate-400 shrink-0" />
                     </button>
                   );
                 })}
