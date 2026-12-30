@@ -1,75 +1,129 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Stethoscope, Menu, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useClinic } from '../context/ClinicContext';
 
 export default function Navbar() {
   const { clinicInfo } = useClinic();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   const closeMenu = () => setMenuOpen(false);
+  const clinicName = clinicInfo?.name || 'عيادة طب الأسنان';
+
+  const isActive = (path) => pathname === path;
 
   return (
-    <nav className="bg-white/90 backdrop-blur-xl border-b border-slate-200/70 shadow-sm sticky top-0 z-50 py-3 px-4 sm:py-3.5 sm:px-6 mb-3 sm:mb-6">
-      <div className="max-w-7xl mx-auto flex justify-between items-center gap-3">
-        {/* Logo */}
-        <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5 group min-w-0">
-          <div className="bg-gradient-to-br from-primary to-secondary p-1.5 sm:p-2 rounded-xl text-white shadow-md group-hover:scale-105 transition-transform shrink-0">
-            <Stethoscope size={22} className="sm:w-6 sm:h-6" />
-          </div>
-          <span className="text-base sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary truncate">
-            {clinicInfo?.name || 'عيادة الأسنان'}
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="flex items-center gap-2.5 min-w-0 group"
+        >
+          <span className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 5.5c-1.5-2-4.5-2.5-6.5-1S3.5 9 4.5 12c.8 2.4 1.5 5.5 2.5 7.5.6 1.2 2 1.2 2.5-.1.7-1.9 1.3-3.9 2.5-3.9s1.8 2 2.5 3.9c.5 1.3 1.9 1.3 2.5.1 1-2 1.7-5.1 2.5-7.5 1-3 1-6-1-7.5s-5-1-6.5 1Z" />
+            </svg>
+          </span>
+          <span className="font-bold text-base sm:text-lg text-slate-900 truncate">
+            {clinicName}
           </span>
         </Link>
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-3 text-sm font-semibold text-slate-600 shrink-0">
-          <Link to="/" className="hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-slate-50">
-            الرئيسية
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1 shrink-0">
+          <Link
+            to="/"
+            className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              isActive('/')
+                ? 'text-teal-700 bg-teal-50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            حجز موعد
           </Link>
-          <Link to="/track" className="hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-slate-50">
-            متابعة حجز
+          <Link
+            to="/track"
+            className={`px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
+              pathname.startsWith('/track')
+                ? 'text-teal-700 bg-teal-50'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            متابعة الحجز
           </Link>
-          <span className="w-px h-6 bg-slate-200 mx-1"></span>
-          <Link to="/reception" className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg transition-colors">
-            بوابة الاستقبال
+          <span className="w-px h-5 bg-slate-200 mx-2" />
+          <Link
+            to="/reception"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 border border-slate-200 hover:border-slate-300 hover:text-slate-900 transition-colors"
+          >
+            الاستقبال
           </Link>
-          <Link to="/doctor" className="text-xs bg-primary/10 hover:bg-primary/20 text-primary px-3 py-2 rounded-lg transition-colors">
-            بوابة الطبيب
+          <Link
+            to="/doctor"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors"
+          >
+            الطبيب
           </Link>
-        </div>
+        </nav>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Menu Button */}
         <button
           type="button"
           onClick={() => setMenuOpen(prev => !prev)}
           aria-label={menuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
-          className="md:hidden p-2 rounded-xl bg-slate-100/80 text-slate-700 hover:bg-slate-200/80 active:scale-95 transition-all shrink-0"
+          aria-expanded={menuOpen}
+          className="md:hidden w-10 h-10 rounded-xl border border-slate-200 bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 active:scale-95 transition shrink-0"
         >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
-      {/* Mobile Dropdown Menu */}
+      {/* Mobile Drawer */}
       {menuOpen && (
-        <div className="md:hidden mt-3 pt-3 border-t border-slate-200/70 flex flex-col gap-2 text-sm font-semibold text-slate-700">
-          <Link to="/" onClick={closeMenu} className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 hover:text-primary transition-colors">
-            الرئيسية
+        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className={`block px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
+              isActive('/')
+                ? 'bg-teal-50 text-teal-800'
+                : 'text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            حجز موعد
           </Link>
-          <Link to="/track" onClick={closeMenu} className="px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 hover:text-primary transition-colors">
-            متابعة حجز
+          <Link
+            to="/track"
+            onClick={closeMenu}
+            className={`block px-4 py-3 rounded-xl text-sm font-bold transition-colors ${
+              pathname.startsWith('/track')
+                ? 'bg-teal-50 text-teal-800'
+                : 'text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            متابعة الحجز
           </Link>
-          <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60">
-            <Link to="/reception" onClick={closeMenu} className="text-center text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2.5 rounded-xl transition-colors">
+          <div className="pt-3 mt-2 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+            <Link
+              to="/reception"
+              onClick={closeMenu}
+              className="text-center py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+            >
               بوابة الاستقبال
             </Link>
-            <Link to="/doctor" onClick={closeMenu} className="text-center text-xs bg-primary/10 hover:bg-primary/20 text-primary px-3 py-2.5 rounded-xl transition-colors">
+            <Link
+              to="/doctor"
+              onClick={closeMenu}
+              className="text-center py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors"
+            >
               بوابة الطبيب
             </Link>
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }
-

@@ -1,19 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   Calendar,
-  User,
-  Phone,
-  Stethoscope,
-  ChevronLeft,
   Clock,
-  AlertCircle,
+  Phone,
   MapPin,
   Search,
-  Sparkles,
+  ChevronLeft,
+  AlertCircle,
   CheckCircle2,
-  ExternalLink
+  ExternalLink,
+  ShieldCheck
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
@@ -27,7 +24,7 @@ const DEFAULT_SERVICES = [
   { id: 'd2', name: 'تنظيف أسنان', price: 0 },
   { id: 'd3', name: 'تقويم أسنان', price: 0 },
   { id: 'd4', name: 'زراعة أسنان', price: 0 },
-  { id: 'd5', name: 'تجميل وابتسامة', price: 0 },
+  { id: 'd5', name: 'تجميل وابتسامة', price: 0 }
 ];
 
 const getLocalDateString = (offsetDays = 0) => {
@@ -42,13 +39,14 @@ const getLocalDateString = (offsetDays = 0) => {
 export default function Home() {
   const navigate = useNavigate();
   const { clinicInfo } = useClinic();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const todayStr = getLocalDateString(0);
+
   const [servicesList, setServicesList] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [availability, setAvailability] = useState(null);
   const [lastBookingRef, setLastBookingRef] = useState('');
-  const todayStr = getLocalDateString(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const [formData, setFormData] = useState({
     patientName: '',
@@ -69,20 +67,17 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const fetchServices = async () => {
-      try {
-        const data = await getServices();
+    getServices()
+      .then((data) => {
         if (active && Array.isArray(data) && data.length > 0) {
           setServicesList(data);
-          setFormData(prev => ({ ...prev, service: data[0].name }));
+          setFormData((prev) => ({ ...prev, service: data[0].name }));
         }
-      } catch (err) {
-        console.error('Error fetching services:', err);
-      } finally {
+      })
+      .catch(() => {})
+      .finally(() => {
         if (active) setLoadingServices(false);
-      }
-    };
-    fetchServices();
+      });
     return () => { active = false; };
   }, []);
 
@@ -90,7 +85,7 @@ export default function Home() {
     let active = true;
     if (!formData.date) return;
     getBookingAvailability(formData.date)
-      .then(data => {
+      .then((data) => {
         if (active && data && typeof data.remaining === 'number') {
           setAvailability(data);
         } else if (active) {
@@ -105,31 +100,31 @@ export default function Home() {
 
   const handleChange = (e) => {
     setErrorMsg('');
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const displayedServices = servicesList.length > 0 ? servicesList : DEFAULT_SERVICES;
-  const selectedServiceObj = displayedServices.find(s => s.name === formData.service);
+  const selectedService = displayedServices.find((s) => s.name === formData.service);
   const cleanClinicPhone = clinicInfo?.phone ? clinicInfo.phone.replace(/\s+/g, '') : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
 
-    const normalizedName = formData.patientName.trim();
-    if (normalizedName.length < 2) {
+    const name = formData.patientName.trim();
+    if (name.length < 2) {
       setErrorMsg('يرجى إدخال الاسم الكامل بشكل صحيح.');
       return;
     }
 
-    const cleanPhone = formData.phone.replace(/[\s-]/g, '');
-    if (!/^0[567]\d{8}$/.test(cleanPhone)) {
-      setErrorMsg('يرجى إدخال رقم هاتف جزائري صحيح مكوّن من 10 أرقام (يبدأ بـ 05 أو 06 أو 07).');
+    const phone = formData.phone.replace(/[\s-]/g, '');
+    if (!/^0[567]\d{8}$/.test(phone)) {
+      setErrorMsg('يرجى إدخال رقم هاتف جزائري صحيح مكوّن من 10 أرقام (05 / 06 / 07).');
       return;
     }
 
     if (availability && availability.remaining <= 0) {
-      setErrorMsg('عذراً، تم الوصول للحد الأقصى للمواعيد في هذا اليوم. يرجى اختيار تاريخ آخر.');
+      setErrorMsg('المواعيد مكتملة لهذا اليوم. يرجى اختيار تاريخ آخر.');
       return;
     }
 
@@ -137,13 +132,13 @@ export default function Home() {
     try {
       const result = await addAppointment({
         ...formData,
-        patientName: normalizedName,
-        phone: cleanPhone,
+        patientName: name,
+        phone,
         bookingSource: 'online'
       });
 
       if (result.error || (result.message && !result.id)) {
-        setErrorMsg(result.message || 'حدث خطأ أثناء الحجز. حاول مرة أخرى.');
+        setErrorMsg(result.message || 'تعذّر إتمام الحجز حالياً. حاول مرة أخرى.');
         setIsSubmitting(false);
         return;
       }
@@ -154,226 +149,228 @@ export default function Home() {
         // ignore storage errors
       }
 
-      setIsSubmitting(false);
       navigate(`/track/${result.id}`);
-    } catch (err) {
-      console.error('Error adding appointment:', err);
-      setErrorMsg('تعذّر الاتصال بالخادم حالياً. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');
+    } catch {
+      setErrorMsg('تعذّر الاتصال بالخادم حالياً. تأكد من اتصالك بالإنترنت وحاول مجدداً.');
       setIsSubmitting(false);
     }
   };
 
   const scrollToBooking = () => {
-    const el = document.getElementById('booking-form');
+    const el = document.getElementById('booking-card');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div className="min-h-[100dvh] flex-1 flex flex-col relative overflow-x-clip bg-slate-50">
-      {/* Background decorations */}
-      <div className="pointer-events-none absolute top-0 right-0 w-[340px] h-[340px] sm:w-[600px] sm:h-[600px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-      <div className="pointer-events-none absolute bottom-0 left-0 w-[260px] h-[260px] sm:w-[400px] sm:h-[400px] bg-secondary/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
-
+    <div className="min-h-[100dvh] flex flex-col bg-[#F7F9FA] text-slate-900 overflow-x-clip">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-10 sm:py-10 z-10 w-full space-y-10 sm:space-y-16">
-        {/* Resume last booking banner */}
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-12 sm:py-12 space-y-12 sm:space-y-20">
+        {/* Saved Booking Notice */}
         {lastBookingRef && (
-          <div className="max-w-3xl mx-auto bg-white/90 backdrop-blur-md border border-primary/20 shadow-sm rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-sm text-slate-700">
-              <CheckCircle2 size={18} className="text-emerald-500 shrink-0" />
-              <span>
-                لديك حجز محفوظ برقم{' '}
-                <strong className="font-mono text-primary" dir="ltr">{lastBookingRef}</strong>
-              </span>
+          <div className="bg-white border border-teal-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <CheckCircle2 size={18} className="text-teal-700 shrink-0" />
+              <p className="text-xs sm:text-sm text-slate-700 truncate">
+                حجزك الأخير:{' '}
+                <strong className="font-mono text-slate-900" dir="ltr">{lastBookingRef}</strong>
+              </p>
             </div>
             <Link
               to={`/track/${lastBookingRef}`}
-              className="text-xs font-bold bg-primary/10 hover:bg-primary/20 text-primary px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1"
+              className="shrink-0 text-xs font-bold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
             >
-              متابعة دورك الآن
+              متابعة الدور
               <ChevronLeft size={14} />
             </Link>
           </div>
         )}
 
-        {/* Hero + Booking Grid */}
-        <section className="flex flex-col lg:flex-row items-center gap-6 sm:gap-8 lg:gap-12">
-          {/* Right side - Hero Text */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="flex-1 w-full text-center lg:text-right"
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm mb-3 sm:mb-6 border border-primary/15">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-              {clinicInfo?.specialty || 'عيادة رائدة في طب الأسنان'}
-            </div>
-            <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-extrabold leading-[1.3] sm:leading-tight mb-3 sm:mb-6 text-slate-800">
-              ابتسامة صحية، <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-l from-secondary to-primary">
-                لحياة أكثر إشراقاً
-              </span>
+        {/* Hero & Booking Form */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Intro Column */}
+          <div className="lg:col-span-6 lg:pt-8 space-y-5 text-center lg:text-right">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-[1.25]">
+              احجز موعدك في عيادة الأسنان بسهولة ووضوح
             </h1>
-            <p className="text-sm sm:text-lg text-slate-600 mb-5 sm:mb-8 leading-relaxed max-w-md sm:max-w-lg mx-auto lg:mx-0">
-              احجز موعدك الآن بكل سهولة دون الحاجة لإنشاء حساب، واحصل على رقم استمارة خاص بك لمتابعة دورك مباشرة من هاتفك.
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-lg mx-auto lg:mx-0">
+              بدون إنشاء حساب أو انتظار طويل على الهاتف. أدخل بياناتك، اختر الوقت المناسب، وتابع دورك مباشرة من هاتفك.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 mb-2 sm:mb-6 max-w-sm sm:max-w-md mx-auto lg:mx-0 text-center text-xs sm:text-sm font-semibold text-slate-700">
-              <div className="bg-white/85 backdrop-blur-md border border-slate-200/70 shadow-sm p-3 sm:p-4 rounded-2xl flex items-center justify-center sm:flex-col gap-2.5 sm:gap-2">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
-                  <Stethoscope size={18} className="sm:w-5 sm:h-5" />
-                </div>
-                <span className="whitespace-nowrap">أطباء مختصون</span>
-              </div>
-              <div className="bg-white/85 backdrop-blur-md border border-slate-200/70 shadow-sm p-3 sm:p-4 rounded-2xl flex items-center justify-center sm:flex-col gap-2.5 sm:gap-2">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
-                  <Calendar size={18} className="sm:w-5 sm:h-5" />
-                </div>
-                <span className="whitespace-nowrap">مواعيد مرنة</span>
-              </div>
+            {/* Calm Trust Points */}
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-600 font-medium">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck size={17} className="text-teal-700 shrink-0" />
+                حجز مباشر ومؤكّد
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Clock size={17} className="text-teal-700 shrink-0" />
+                متابعة فورية للدور
+              </span>
+              {clinicInfo?.workingHours && (
+                <span className="inline-flex items-center gap-2">
+                  <Calendar size={17} className="text-teal-700 shrink-0" />
+                  <span dir="ltr">{clinicInfo.workingHours}</span>
+                </span>
+              )}
             </div>
 
             {clinicInfo?.doctorName && (
-              <p className="hidden lg:block text-sm font-semibold text-slate-500 mt-4">
-                بإشراف: <span className="text-slate-700">{clinicInfo.doctorName}</span>
-              </p>
+              <div className="hidden lg:block pt-6 mt-6 border-t border-slate-200/80 max-w-md">
+                <p className="text-xs font-semibold text-slate-500 mb-1">بإشراف الطبيب</p>
+                <p className="text-base font-bold text-slate-900">{clinicInfo.doctorName}</p>
+                {clinicInfo?.specialty && (
+                  <p className="text-sm text-slate-600 mt-0.5">{clinicInfo.specialty}</p>
+                )}
+              </div>
             )}
-          </motion.div>
+          </div>
 
-          {/* Left side - Booking Form */}
-          <motion.div
-            id="booking-form"
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.1 }}
-            className="w-full max-w-md scroll-mt-24"
-          >
-            <div className="glass-premium rounded-3xl p-5 sm:p-8 relative overflow-hidden text-white border border-white/15 shadow-2xl">
-              <div className="pointer-events-none absolute top-0 right-0 w-32 h-32 bg-primary/30 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2"></div>
-              <div className="pointer-events-none absolute bottom-0 left-0 w-24 h-24 bg-secondary/20 blur-2xl rounded-full translate-y-1/2 -translate-x-1/2"></div>
-
-              <div className="relative z-10 mb-5">
-                <h2 className="text-xl sm:text-2xl font-bold mb-1">حجز موعد سريع</h2>
-                <p className="text-slate-300 text-xs sm:text-sm">ادخل بياناتك فقط وسنصدر لك رقماً مرجعياً</p>
+          {/* Booking Card */}
+          <div id="booking-card" className="lg:col-span-6 w-full max-w-lg mx-auto lg:mr-auto lg:ml-0 scroll-mt-20">
+            <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
+              <div className="mb-5 pb-4 border-b border-slate-100">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900">حجز موعد جديد</h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  املأ الحقول التالية وسنصدر لك رقماً مرجعياً فوراً
+                </p>
               </div>
 
               {errorMsg && (
-                <div role="alert" className="relative z-10 mb-4 flex items-start gap-2.5 bg-rose-500/20 border border-rose-400/40 text-rose-100 text-xs sm:text-sm p-3 rounded-xl">
-                  <AlertCircle size={18} className="shrink-0 mt-0.5 text-rose-300" />
+                <div
+                  role="alert"
+                  className="mb-4 flex items-start gap-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium p-3 rounded-xl"
+                >
+                  <AlertCircle size={18} className="shrink-0 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4 relative z-10">
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {/* Full Name */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">الاسم الكامل</label>
-                  <div className="relative">
-                    <User size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      required
-                      type="text"
-                      name="patientName"
-                      value={formData.patientName}
-                      onChange={handleChange}
-                      className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl pr-10 pl-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-slate-500"
-                      placeholder="محمد عبدالله..."
-                    />
-                  </div>
+                  <label htmlFor="patientName" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    الاسم الكامل
+                  </label>
+                  <input
+                    id="patientName"
+                    name="patientName"
+                    type="text"
+                    required
+                    value={formData.patientName}
+                    onChange={handleChange}
+                    placeholder="مثال: محمد بن علي"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
+                  />
                 </div>
 
+                {/* Phone */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">رقم الهاتف</label>
-                  <div className="relative">
-                    <Phone size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      required
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      dir="ltr"
-                      inputMode="tel"
-                      className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl pr-10 pl-4 py-3 outline-none focus:border-primary text-right focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-slate-500"
-                      placeholder="05X XXX XXXX"
-                    />
-                  </div>
+                  <label htmlFor="phone" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    رقم الهاتف
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    dir="ltr"
+                    inputMode="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="0550 00 00 00"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base text-right placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
+                  />
                 </div>
 
+                {/* Date */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5 gap-2">
-                    <label className="block text-xs font-semibold text-slate-200">تاريخ الموعد</label>
+                    <label htmlFor="date" className="block text-xs font-bold text-slate-700">
+                      تاريخ الموعد
+                    </label>
                     {availability && (
                       <span
-                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                          availability.remaining > 0
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-rose-500/20 text-rose-300'
+                        className={`text-xs font-semibold ${
+                          availability.remaining > 0 ? 'text-teal-700' : 'text-rose-600'
                         }`}
                       >
                         {availability.remaining > 0
-                          ? `متاح: ${availability.remaining} موعد`
-                          : 'مكتمل اليوم'}
+                          ? `متبقي ${availability.remaining} موعد`
+                          : 'لا توجد أماكن متاحة'}
                       </span>
                     )}
                   </div>
                   <input
-                    required
-                    type="date"
+                    id="date"
                     name="date"
+                    type="date"
+                    required
                     min={todayStr}
                     value={formData.date}
                     onChange={handleChange}
-                    className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all [color-scheme:dark]"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
                   />
                 </div>
 
+                {/* Time Slots */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1.5">الوقت المفضل</label>
+                  <label htmlFor="time" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    الوقت المفضل
+                  </label>
                   <div className="grid grid-cols-3 gap-2 mb-2.5">
-                    {QUICK_TIME_SLOTS.map(slot => (
-                      <button
-                        key={slot}
-                        type="button"
-                        onClick={() => setFormData(prev => ({ ...prev, time: slot }))}
-                        className={`py-2 rounded-lg text-xs font-bold border transition-all ${
-                          formData.time === slot
-                            ? 'bg-primary text-white border-primary shadow-md shadow-primary/30'
-                            : 'bg-slate-900/70 text-slate-300 border-slate-700 hover:border-slate-500'
-                        }`}
-                      >
-                        {slot}
-                      </button>
-                    ))}
+                    {QUICK_TIME_SLOTS.map((slot) => {
+                      const active = formData.time === slot;
+                      return (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, time: slot }))}
+                          className={`h-10 rounded-xl text-sm font-semibold border transition ${
+                            active
+                              ? 'bg-teal-700 text-white border-teal-700'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300'
+                          }`}
+                        >
+                          {slot}
+                        </button>
+                      );
+                    })}
                   </div>
                   <input
-                    required
-                    type="time"
+                    id="time"
                     name="time"
+                    type="time"
+                    required
                     value={formData.time}
                     onChange={handleChange}
-                    className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all [color-scheme:dark]"
+                    className="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-base outline-none focus:border-teal-600 focus:bg-white focus:ring-4 focus:ring-teal-600/10 transition"
                   />
                 </div>
 
-                <div className="w-full">
+                {/* Service */}
+                <div>
                   <div className="flex items-center justify-between mb-1.5 gap-2">
-                    <label className="block text-xs font-semibold text-slate-200">الخدمة المطلوبة</label>
-                    {selectedServiceObj && Number(selectedServiceObj.price) > 0 && (
-                      <span className="text-[11px] font-bold text-primary-200 bg-primary/20 text-sky-200 px-2 py-0.5 rounded-full">
-                        ابتداءً من {Number(selectedServiceObj.price).toLocaleString()} د.ج
+                    <label htmlFor="service" className="block text-xs font-bold text-slate-700">
+                      نوع الخدمة
+                    </label>
+                    {selectedService && Number(selectedService.price) > 0 && (
+                      <span className="text-xs font-semibold text-teal-700">
+                        {Number(selectedService.price).toLocaleString()} د.ج
                       </span>
                     )}
                   </div>
                   <select
+                    id="service"
                     name="service"
                     value={formData.service}
                     onChange={handleChange}
-                    className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all [color-scheme:dark]"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
                   >
-                    {displayedServices.map(s => (
-                      <option key={s.id} value={s.name}>{s.name}</option>
+                    {displayedServices.map((s) => (
+                      <option key={s.id} value={s.name}>
+                        {s.name}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -381,95 +378,103 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={isSubmitting || (availability && availability.remaining <= 0)}
-                  className="w-full mt-2 bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white text-base font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-lg shadow-primary/30 disabled:opacity-60"
+                  className="w-full h-12 mt-1 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-base font-bold flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 shadow-sm"
                 >
                   {isSubmitting ? (
-                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
                       تأكيد الحجز
-                      <ChevronLeft size={20} />
+                      <ChevronLeft size={18} />
                     </>
                   )}
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
         </section>
 
-        {/* Services Showcase */}
+        {/* Services Section */}
         <section className="space-y-5">
-          <div className="text-center max-w-xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full mb-2">
-              <Sparkles size={14} />
-              خدمات العيادة
+          <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-3">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900">خدمات العيادة</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                اختر الخدمة لتحديدها مباشرة في نموذج الحجز
+              </p>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800">رعاية متكاملة لصحة أسنانك</h2>
           </div>
 
           {loadingServices ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-              {[1, 2, 3, 4].map(n => (
-                <div key={n} className="h-24 bg-white rounded-2xl border border-slate-100 animate-pulse p-4"></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-16 bg-white rounded-2xl border border-slate-200 animate-pulse" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-              {displayedServices.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setFormData(prev => ({ ...prev, service: s.name }));
-                    scrollToBooking();
-                  }}
-                  className="bg-white hover:bg-primary/5 border border-slate-200/80 hover:border-primary/40 rounded-2xl p-4 text-right transition-all shadow-sm flex flex-col justify-between gap-2 group"
-                >
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <Stethoscope size={18} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm text-slate-800">{s.name}</h3>
-                    {Number(s.price) > 0 && (
-                      <p className="text-xs text-slate-500 mt-0.5">{Number(s.price).toLocaleString()} د.ج</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {displayedServices.map((s) => {
+                const isSelected = formData.service === s.name;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setFormData((prev) => ({ ...prev, service: s.name }));
+                      scrollToBooking();
+                    }}
+                    className={`w-full px-4 py-4 rounded-2xl border text-right flex items-center justify-between gap-3 transition ${
+                      isSelected
+                        ? 'bg-teal-50 border-teal-600 text-teal-900'
+                        : 'bg-white border-slate-200 text-slate-800 hover:border-slate-300'
+                    }`}
+                  >
+                    <span className="font-bold text-sm sm:text-base">{s.name}</span>
+                    {Number(s.price) > 0 ? (
+                      <span className="text-xs font-semibold text-slate-500 shrink-0">
+                        {Number(s.price).toLocaleString()} د.ج
+                      </span>
+                    ) : (
+                      <ChevronLeft size={16} className="text-slate-400 shrink-0" />
                     )}
-                  </div>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           )}
         </section>
 
-        {/* Clinic Contact / Location Card */}
+        {/* Clinic Contact Section */}
         {(clinicInfo?.address || clinicInfo?.phone || clinicInfo?.workingHours) && (
-          <section className="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-8 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
-            <div className="md:col-span-2 space-y-2">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-800">
-                {clinicInfo?.name || 'عيادة الأسنان'}
+          <section className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                {clinicInfo?.name || 'زيارة العيادة'}
               </h2>
               {clinicInfo?.doctorName && (
-                <p className="text-sm font-semibold text-primary">{clinicInfo.doctorName}</p>
+                <p className="text-sm font-medium text-teal-700">{clinicInfo.doctorName}</p>
               )}
-              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-slate-600">
+              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm text-slate-600">
                 {clinicInfo?.workingHours && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Clock size={16} className="text-primary shrink-0" />
+                    <Clock size={15} className="text-teal-700 shrink-0" />
                     <span dir="ltr">{clinicInfo.workingHours}</span>
                   </span>
                 )}
                 {clinicInfo?.address && (
                   <span className="inline-flex items-center gap-1.5">
-                    <MapPin size={16} className="text-primary shrink-0" />
+                    <MapPin size={15} className="text-teal-700 shrink-0" />
                     {clinicInfo.address}
                   </span>
                 )}
               </div>
             </div>
-            <div className="flex flex-col sm:flex-row md:flex-col gap-2.5">
+
+            <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
               {cleanClinicPhone && (
                 <a
                   href={`tel:${cleanClinicPhone}`}
-                  className="bg-primary hover:bg-primary/90 text-white font-bold text-sm px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                  className="h-11 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition"
                 >
                   <Phone size={16} />
                   <span dir="ltr">{clinicInfo.phone}</span>
@@ -480,10 +485,10 @@ export default function Home() {
                   href={clinicInfo.mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm px-4 py-3 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                  className="h-11 px-5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold inline-flex items-center justify-center gap-2 transition"
                 >
                   <MapPin size={16} />
-                  الموقع على الخريطة
+                  الخريطة
                   <ExternalLink size={14} />
                 </a>
               )}
@@ -494,38 +499,38 @@ export default function Home() {
 
       <Footer />
 
-      {/* Mobile Bottom Quick Actions Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 px-3 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      {/* Mobile Bottom Dock */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 h-16 grid grid-cols-3 items-center">
         <button
           type="button"
           onClick={scrollToBooking}
-          className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-primary px-3 py-1"
+          className="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-teal-700"
         >
           <Calendar size={20} />
-          احجز الآن
+          <span>حجز موعد</span>
         </button>
         <Link
           to={lastBookingRef ? `/track/${lastBookingRef}` : '/track'}
-          className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-600 px-3 py-1"
+          className="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-600"
         >
           <Search size={20} />
-          متابعة دوري
+          <span>متابعة الحجز</span>
         </Link>
         {cleanClinicPhone ? (
           <a
             href={`tel:${cleanClinicPhone}`}
-            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-emerald-600 px-3 py-1"
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-600"
           >
             <Phone size={20} />
-            اتصل بنا
+            <span>اتصل بنا</span>
           </a>
         ) : (
           <Link
             to="/reception"
-            className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-600 px-3 py-1"
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-slate-600"
           >
-            <Stethoscope size={20} />
-            الاستقبال
+            <Clock size={20} />
+            <span>الاستقبال</span>
           </Link>
         )}
       </nav>
