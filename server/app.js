@@ -828,6 +828,58 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
+// Public lookup by phone number for returning customers (auto-fill name + safe appointment archive)
+app.get('/api/patients/lookup', async (req, res) => {
+  const rawPhone = String(req.query.phone || '').replace(/\D/g, '');
+  if (rawPhone.length < 9) {
+    return res.json({ found: false });
+  }
+
+  try {
+    const patientRes = await pool.query(
+      `SELECT id, name, phone, age
+       FROM patients
+       WHERE regexp_replace(phone, '[^0-9]', '', 'g') = $1
+       ORDER BY id DESC
+       LIMIT 1`,
+      [rawPhone]
+    );
+
+    if (patientRes.rows.length === 0) {
+      return res.json({ found: false });
+    }
+
+    const patient = patientRes.rows[0];
+    const appsRes = await pool.query(
+      `SELECT id, service,
+              appointment_date::TEXT as date,
+              appointment_time::TEXT as time,
+              status,
+              queue_number as "queueNumber",
+              created_at as "createdAt"
+       FROM appointments
+       WHERE patient_id = $1
+       ORDER BY appointment_date DESC, created_at DESC
+       LIMIT 10`,
+      [patient.id]
+    );
+
+    const archive = appsRes.rows;
+    const activeAppointment =
+      archive.find((a) => a.status !== 'منجز' && a.status !== 'ملغى') || null;
+
+    res.json({
+      found: true,
+      patient,
+      activeAppointment,
+      archive
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
 // Get single patient's appointment history
 app.get('/api/patients/:id/appointments', async (req, res) => {
   const { id } = req.params;

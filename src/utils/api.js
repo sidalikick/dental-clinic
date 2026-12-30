@@ -184,4 +184,12 @@ export const deletePatient = async (id) => {
   return data;
 };
 
+// Public lookup by phone for returning customers
+export const lookupPatientByPhone = async (phone) => {
+  const res = await fetch(`${API_URL}/patients/lookup?phone=${encodeURIComponent(phone)}`);
+  if (!res.ok) return { found: false };
+  return res.json();
+};
+
+
 

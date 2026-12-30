@@ -15,12 +15,18 @@ import {
   Stethoscope,
   Award,
   Instagram,
-  Facebook
+  Facebook,
+  History
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { useClinic } from '../context/ClinicContext';
-import { addAppointment, getServices, getBookingAvailability } from '../utils/api';
+import {
+  addAppointment,
+  getServices,
+  getBookingAvailability,
+  lookupPatientByPhone
+} from '../utils/api';
 
 const QUICK_TIME_SLOTS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'];
 
@@ -56,6 +62,11 @@ export default function Home() {
   const [lastBookingRef, setLastBookingRef] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  // Returning customer phone lookup
+  const [lookingUp, setLookingUp] = useState(false);
+  const [returningData, setReturningData] = useState(null);
+  const [showArchive, setShowArchive] = useState(false);
 
   const [formData, setFormData] = useState({
     patientName: '',
@@ -186,6 +197,47 @@ export default function Home() {
       });
     return () => { active = false; };
   }, [formData.date]);
+
+  // Auto-lookup returning customer when entering phone number
+  useEffect(() => {
+    let active = true;
+    const digits = formData.phone.replace(/\D/g, '');
+    if (digits.length < 10) {
+      setReturningData(null);
+      setShowArchive(false);
+      setLookingUp(false);
+      return;
+    }
+
+    setLookingUp(true);
+    const timer = setTimeout(() => {
+      lookupPatientByPhone(digits)
+        .then((res) => {
+          if (!active) return;
+          if (res && res.found && res.patient) {
+            setReturningData(res);
+            setFormData((prev) => ({
+              ...prev,
+              patientName: res.patient.name || prev.patientName
+            }));
+          } else {
+            setReturningData(null);
+            setShowArchive(false);
+          }
+        })
+        .catch(() => {
+          if (active) setReturningData(null);
+        })
+        .finally(() => {
+          if (active) setLookingUp(false);
+        });
+    }, 350);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [formData.phone]);
 
   const handleChange = (e) => {
     setErrorMsg('');
@@ -414,6 +466,106 @@ export default function Home() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
+                  <div className="flex items-center justify-between mb-1.5 gap-2">
+                    <label htmlFor="phone" className="block text-xs font-bold text-slate-700">
+                      رقم الهاتف
+                    </label>
+                    {lookingUp && (
+                      <span className="text-[11px] font-semibold text-teal-700">
+                        جارٍ البحث عن حسابك...
+                      </span>
+                    )}
+                    {!lookingUp && returningData?.found && (
+                      <span className="text-[11px] font-bold text-teal-700 inline-flex items-center gap-1">
+                        <CheckCircle2 size={13} />
+                        زبون مسجّل
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    dir="ltr"
+                    inputMode="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="0550 00 00 00"
+                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base text-right placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    إذا كنت مسجلاً مسبقاً سيظهر اسمك وأرشيف مواعيدك تلقائياً
+                  </p>
+                </div>
+
+                {/* Returning Customer Card */}
+                {returningData?.found && (
+                  <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-bold text-teal-900">
+                        مرحباً بعودتك، {returningData.patient.name}
+                      </p>
+                      {returningData.archive?.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowArchive((prev) => !prev)}
+                          className="text-xs font-bold text-teal-700 hover:underline inline-flex items-center gap-1 shrink-0"
+                        >
+                          <History size={13} />
+                          {showArchive ? 'إخفاء الأرشيف' : `الأرشيف (${returningData.archive.length})`}
+                        </button>
+                      )}
+                    </div>
+
+                    {returningData.activeAppointment && (
+                      <div className="bg-white border border-teal-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-bold text-teal-700">لديك موعد حالي ({returningData.activeAppointment.status})</p>
+                          <p className="text-xs font-bold text-slate-800 mt-0.5">
+                            {returningData.activeAppointment.service} ·{' '}
+                            <span dir="ltr" className="font-mono">{returningData.activeAppointment.date} {returningData.activeAppointment.time}</span>
+                          </p>
+                        </div>
+                        <Link
+                          to={`/track/${returningData.activeAppointment.id}`}
+                          className="h-9 px-3.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold inline-flex items-center gap-1 transition shrink-0"
+                        >
+                          عرض الموعد
+                          <ChevronLeft size={14} />
+                        </Link>
+                      </div>
+                    )}
+
+                    {showArchive && returningData.archive?.length > 0 && (
+                      <div className="space-y-1.5 pt-1 max-h-48 overflow-y-auto">
+                        {returningData.archive.map((item) => (
+                          <Link
+                            key={item.id}
+                            to={`/track/${item.id}`}
+                            className="bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs transition"
+                          >
+                            <div className="min-w-0">
+                              <span className="font-bold text-slate-800 block truncate">{item.service}</span>
+                              <span className="text-[11px] text-slate-500 font-mono" dir="ltr">
+                                {item.date} · {item.time}
+                              </span>
+                            </div>
+                            <span className="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[10px]">
+                              {item.status}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    <p className="text-[11px] text-teal-800/80">
+                      أو أكمل بالأسفل لحجز موعد جديد مباشرة.
+                    </p>
+                  </div>
+                )}
+
+                <div>
                   <label htmlFor="patientName" className="block text-xs font-bold text-slate-700 mb-1.5">
                     الاسم الكامل
                   </label>
@@ -426,24 +578,6 @@ export default function Home() {
                     onChange={handleChange}
                     placeholder="مثال: محمد بن علي"
                     className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="phone" className="block text-xs font-bold text-slate-700 mb-1.5">
-                    رقم الهاتف
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    dir="ltr"
-                    inputMode="tel"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="0550 00 00 00"
-                    className="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-900 text-base text-right placeholder:text-slate-400 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
                   />
                 </div>
 
