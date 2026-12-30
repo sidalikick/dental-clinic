@@ -90,97 +90,99 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 flex flex-col relative overflow-hidden bg-slate-50">
+    <div className="min-h-[100dvh] flex-1 flex flex-col relative overflow-x-clip bg-slate-50">
       {/* Background decorations */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
+      <div className="pointer-events-none absolute top-0 right-0 w-[340px] h-[340px] sm:w-[600px] sm:h-[600px] bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+      <div className="pointer-events-none absolute bottom-0 left-0 w-[260px] h-[260px] sm:w-[400px] sm:h-[400px] bg-secondary/10 rounded-full blur-3xl translate-y-1/3 -translate-x-1/3"></div>
 
       <Navbar />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 flex flex-col lg:flex-row items-center gap-8 lg:gap-12 z-10 w-full">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-8 sm:py-12 flex flex-col lg:flex-row items-center gap-6 sm:gap-8 lg:gap-12 z-10 w-full">
         
         {/* Right side - Hero Text */}
         <motion.div 
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
           className="flex-1 w-full text-center lg:text-right"
         >
-          <div className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm mb-4 sm:mb-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-xs sm:text-sm mb-3 sm:mb-6 border border-primary/15">
             <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
             عيادة رائدة في طب الأسنان
           </div>
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-4 sm:mb-6 text-slate-800">
+          <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-extrabold leading-[1.3] sm:leading-tight mb-3 sm:mb-6 text-slate-800">
             ابتسامة صحية، <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-l from-secondary to-primary">
               لحياة أكثر إشراقاً
             </span>
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 mb-6 sm:mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0">
-            احجز موعدك الآن بكل سهولة دون الحاجة لإنشاء حساب. احصل على رقم استمارة خاص بك لمتابعة حالة حجزك في أي وقت.
+          <p className="text-sm sm:text-lg text-slate-600 mb-5 sm:mb-8 leading-relaxed max-w-md sm:max-w-lg mx-auto lg:mx-0">
+            احجز موعدك الآن بكل سهولة دون الحاجة لإنشاء حساب، واحصل على رقم استمارة خاص بك لمتابعة دورك مباشرة.
           </p>
           
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 mb-4 sm:mb-8 max-w-md mx-auto lg:mx-0 text-center text-xs sm:text-sm font-semibold text-slate-700">
-            <div className="glass p-3 sm:p-4 rounded-2xl flex flex-col items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-secondary/20 text-secondary flex items-center justify-center">
-                <Stethoscope size={20} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 mb-2 sm:mb-8 max-w-sm sm:max-w-md mx-auto lg:mx-0 text-center text-xs sm:text-sm font-semibold text-slate-700">
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/70 shadow-sm p-3 sm:p-4 rounded-2xl flex items-center justify-center sm:flex-col gap-2.5 sm:gap-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                <Stethoscope size={18} className="sm:w-5 sm:h-5" />
               </div>
-              أطباء مختصون
+              <span className="whitespace-nowrap">أطباء مختصون</span>
             </div>
-            <div className="glass p-3 sm:p-4 rounded-2xl flex flex-col items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center">
-                <Calendar size={20} />
+            <div className="bg-white/80 backdrop-blur-md border border-slate-200/70 shadow-sm p-3 sm:p-4 rounded-2xl flex items-center justify-center sm:flex-col gap-2.5 sm:gap-2">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-full bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                <Calendar size={18} className="sm:w-5 sm:h-5" />
               </div>
-              مواعيد مرنة
+              <span className="whitespace-nowrap">مواعيد مرنة</span>
             </div>
           </div>
         </motion.div>
 
         {/* Left side - Booking Form */}
         <motion.div 
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.15 }}
           className="w-full max-w-md"
         >
-          <div className="glass-premium rounded-3xl p-5 sm:p-8 relative overflow-hidden text-white border-t border-white/20">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/30 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2"></div>
-            <div className="absolute bottom-0 left-0 w-24 h-24 bg-secondary/20 blur-2xl rounded-full translate-y-1/2 -translate-x-1/2"></div>
+          <div className="glass-premium rounded-3xl p-5 sm:p-8 relative overflow-hidden text-white border border-white/15 shadow-2xl">
+            <div className="pointer-events-none absolute top-0 right-0 w-32 h-32 bg-primary/30 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div className="pointer-events-none absolute bottom-0 left-0 w-24 h-24 bg-secondary/20 blur-2xl rounded-full translate-y-1/2 -translate-x-1/2"></div>
             
-            <h2 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">حجز موعد سريع</h2>
-            <p className="text-slate-400 text-xs sm:text-sm mb-5 sm:mb-6">ادخل بياناتك فقط وسنصدر لك رقماً مرجعياً</p>
+            <div className="relative z-10 mb-5 sm:mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold mb-1">حجز موعد سريع</h2>
+              <p className="text-slate-300 text-xs sm:text-sm">ادخل بياناتك فقط وسنصدر لك رقماً مرجعياً</p>
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-4 relative z-10">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">الاسم الكامل</label>
+                <label className="block text-xs font-semibold text-slate-200 mb-1.5">الاسم الكامل</label>
                 <div className="relative">
-                  <User size={18} className="absolute right-3 top-3 text-slate-400" />
+                  <User size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input required type="text" name="patientName" value={formData.patientName} onChange={handleChange}
-                    className="w-full bg-slate-900 border border-slate-700 text-white rounded-xl pr-10 pl-4 py-2.5 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                    className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl pr-10 pl-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-slate-500"
                     placeholder="محمد عبدالله..." />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">رقم الهاتف</label>
+                <label className="block text-xs font-semibold text-slate-200 mb-1.5">رقم الهاتف</label>
                 <div className="relative">
-                  <Phone size={18} className="absolute right-3 top-3 text-slate-400" />
+                  <Phone size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                   <input required type="tel" name="phone" value={formData.phone} onChange={handleChange} dir="ltr"
-                    className="w-full bg-slate-900 border border-slate-700 text-white rounded-xl pr-4 pl-10 py-2.5 outline-none focus:border-primary text-right focus:ring-1 focus:ring-primary transition-all"
+                    className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl pr-10 pl-4 py-3 outline-none focus:border-primary text-right focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-slate-500"
                     placeholder="05X XXX XXXX" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">الوقت المفضل</label>
+                <label className="block text-xs font-semibold text-slate-200 mb-1.5">الوقت المفضل</label>
                 <input required type="time" name="time" value={formData.time} onChange={handleChange}
-                  className="w-full bg-slate-900 border border-slate-700 text-white rounded-xl px-3 py-2.5 outline-none focus:border-primary transition-all shadow-md" />
+                  className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all [color-scheme:dark]" />
               </div>
               
               <div className="w-full">
-                <label className="block text-xs font-semibold text-slate-300 mb-1">الخدمة المطلوبة</label>
+                <label className="block text-xs font-semibold text-slate-200 mb-1.5">الخدمة المطلوبة</label>
                 <select name="service" value={formData.service} onChange={handleChange}
-                  className="w-full bg-slate-900 border border-slate-700 text-white rounded-xl px-3 py-2.5 outline-none focus:border-primary transition-all shadow-md">
+                  className="w-full bg-slate-900/90 border border-slate-700 text-white text-base rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition-all [color-scheme:dark]">
                   {servicesList.length > 0 ? (
                     servicesList.map(s => (
                       <option key={s.id} value={s.name}>{s.name}</option>
@@ -200,7 +202,7 @@ export default function Home() {
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="w-full mt-4 bg-gradient-to-r from-primary to-secondary hover:opacity-90 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary/30 disabled:opacity-70"
+                className="w-full mt-2 bg-gradient-to-r from-primary to-secondary hover:opacity-95 text-white text-base font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-lg shadow-primary/30 disabled:opacity-70"
               >
                 {isSubmitting ? (
                   <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

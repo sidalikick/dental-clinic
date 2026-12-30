@@ -181,7 +181,7 @@ export default function PatientTracking() {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-slate-50 relative min-h-screen">
+    <div className="flex-1 flex flex-col bg-slate-50 relative min-h-[100dvh]">
       <Navbar />
       
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-12 w-full">
