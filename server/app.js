@@ -255,6 +255,31 @@ app.get('/api/appointments/today', async (req, res) => {
   }
 });
 
+// Get booking availability count for a specific date (no patient PII exposed)
+app.get('/api/appointments/availability', async (req, res) => {
+  const date = req.query.date || getLocalDate();
+  try {
+    const limitRes = await pool.query("SELECT value FROM clinic_settings WHERE key = 'max_appointments'");
+    const maxAppointments = parseInt(limitRes.rows[0]?.value || '20', 10);
+
+    const countRes = await pool.query(
+      "SELECT COUNT(*) FROM appointments WHERE appointment_date = $1 AND status != 'ملغى'",
+      [date]
+    );
+    const booked = parseInt(countRes.rows[0]?.count || '0', 10);
+
+    res.json({
+      date,
+      booked,
+      maxAppointments,
+      remaining: Math.max(0, maxAppointments - booked)
+    });
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send({ error: err.message });
+  }
+});
+
 // Get single appointment by ID
 app.get('/api/appointments/:id', async (req, res) => {
   const { id } = req.params;

@@ -1,17 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Stethoscope, Menu, X } from 'lucide-react';
+import { useClinic } from '../context/ClinicContext';
 
 export default function Navbar() {
-  const [clinicInfo, setClinicInfo] = useState(null);
+  const { clinicInfo } = useClinic();
   const [menuOpen, setMenuOpen] = useState(false);
-
-  React.useEffect(() => {
-    fetch('/api/settings/clinic-info')
-      .then(res => res.json())
-      .then(data => setClinicInfo(data))
-      .catch(err => console.error('Error fetching clinic info:', err));
-  }, []);
 
   const closeMenu = () => setMenuOpen(false);
 

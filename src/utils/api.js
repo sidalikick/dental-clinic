@@ -132,3 +132,11 @@ export const updatePaymentStatus = async (id, paymentStatus) => {
   });
   return res.json();
 };
+
+// Public date availability (counts only, no patient PII)
+export const getBookingAvailability = async (date) => {
+  const res = await fetch(`${API_URL}/appointments/availability?date=${encodeURIComponent(date)}`);
+  if (!res.ok) return null;
+  return res.json();
+};
+
