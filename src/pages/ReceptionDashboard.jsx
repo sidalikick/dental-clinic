@@ -234,104 +234,108 @@ export default function ReceptionDashboard() {
   const [mobileTab, setMobileTab] = useState('active'); // 'active' or 'completed'
 
   return (
-    <div className={`${printMode === 'ticket' ? 'print:min-h-0 print:bg-white' : 'min-h-screen bg-slate-50'} flex flex-col font-['Cairo']`}>
+    <div className={`${printMode === 'ticket' ? 'print:min-h-0 print:bg-white' : 'min-h-[100dvh] bg-[#F7F9FA] text-slate-900'} flex flex-col font-sans`}>
       {/* Header */}
-      <header className={`bg-secondary text-white shadow-md p-3 sm:p-4 sticky top-0 z-30 ${printMode === 'report' ? 'print:hidden' : 'print:hidden'}`}>
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-3 sticky top-0 z-30 print:hidden">
         <div className="max-w-7xl mx-auto flex justify-between items-center gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="bg-white/20 px-2.5 py-1.5 sm:p-2 rounded-lg backdrop-blur-sm min-w-0">
-              <span className="font-bold text-sm sm:text-lg md:text-xl truncate block">{clinicInfo.name}</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0">
+              <UserCheck size={18} />
+            </span>
+            <div className="min-w-0">
+              <span className="font-extrabold text-sm sm:text-lg text-slate-900 truncate block leading-tight">{clinicInfo.name}</span>
+              <span className="hidden sm:block text-[11px] font-medium text-slate-500">بوابة الاستقبال وإدارة الحجوزات</span>
             </div>
-            <span className="hidden lg:inline font-medium opacity-90 text-sm shrink-0">إدارة حجوزات العيادة</span>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button 
               onClick={() => navigate('/reception/patients')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-white/10"
+              className="h-10 flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3.5 rounded-xl transition font-semibold text-xs sm:text-sm"
               title="قائمة الزبائن"
             >
-              <Users size={18} />
+              <Users size={16} />
               <span className="hidden md:inline">الزبائن</span>
             </button>
             <button 
               onClick={() => navigate('/reception/history')} 
-              className="flex items-center gap-2 bg-white/10 hover:bg-white/20 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-white/10"
+              className="h-10 flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-2.5 sm:px-3.5 rounded-xl transition font-semibold text-xs sm:text-sm"
               title="الأرشيف"
             >
-              <History size={18} />
+              <History size={16} />
               <span className="hidden md:inline">الأرشيف</span>
             </button>
             <button 
               onClick={() => window.open('/display', '_blank')} 
-              className="hidden sm:flex items-center gap-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-100 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-indigo-500/30"
+              className="hidden sm:flex h-10 items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 rounded-xl transition font-semibold text-xs sm:text-sm"
+              title="شاشة الانتظار"
             >
-              <Monitor size={18} />
+              <Monitor size={16} />
               <span className="hidden lg:inline">الشاشة</span>
             </button>
-            <button onClick={handleLogout} className="flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-200 p-2 md:px-4 md:py-2 rounded-lg transition-colors font-semibold text-xs md:text-sm border border-red-500/20">
-              <LogOut size={18} />
+            <button onClick={handleLogout} className="h-10 flex items-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 sm:px-3.5 rounded-xl transition font-bold text-xs sm:text-sm">
+              <LogOut size={16} />
               <span className="hidden md:inline">خروج</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className={`${printMode === 'ticket' ? 'print:hidden' : 'flex-1 print:hidden'} max-w-7xl mx-auto p-4 md:p-6 flex flex-col gap-6 w-full`}>
+      <main className={`${printMode === 'ticket' ? 'print:hidden' : 'flex-1 print:hidden'} max-w-7xl mx-auto p-4 sm:p-6 flex flex-col gap-5 w-full`}>
         
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 print:hidden">
-          <div className="glass p-3 md:p-4 rounded-2xl flex items-center gap-3 md:gap-4 border-l-4 border-l-indigo-500">
-            <div className="bg-indigo-500/10 p-2 md:p-3 rounded-xl text-indigo-600 hidden sm:block">
-              <Users size={20} />
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 print:hidden">
+          <div className="bg-white border border-slate-200 p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+            <div className="bg-slate-100 p-2.5 rounded-xl text-slate-700 hidden sm:block">
+              <Users size={18} />
             </div>
             <div>
-              <div className="text-[10px] md:text-xs font-bold text-slate-400">المسجلين</div>
-              <div className="text-lg md:text-2xl font-black text-slate-800">{stats.total}</div>
+              <div className="text-[11px] font-semibold text-slate-500">المسجلين</div>
+              <div className="text-lg sm:text-2xl font-extrabold text-slate-900">{stats.total}</div>
             </div>
           </div>
-          <div className="glass p-3 md:p-4 rounded-2xl flex items-center gap-3 md:gap-4 border-l-4 border-l-green-500">
-            <div className="bg-green-500/10 p-2 md:p-3 rounded-xl text-green-600 hidden sm:block">
-              <UserCheck size={20} />
+          <div className="bg-white border border-slate-200 p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+            <div className="bg-teal-50 p-2.5 rounded-xl text-teal-700 hidden sm:block">
+              <UserCheck size={18} />
             </div>
             <div>
-              <div className="text-[10px] md:text-xs font-bold text-slate-400">المؤكدة</div>
-              <div className="text-lg md:text-2xl font-black text-slate-800">{stats.confirmed}</div>
+              <div className="text-[11px] font-semibold text-slate-500">المؤكدة</div>
+              <div className="text-lg sm:text-2xl font-extrabold text-teal-700">{stats.confirmed}</div>
             </div>
           </div>
-          <div className="glass p-3 md:p-4 rounded-2xl flex items-center gap-3 md:gap-4 border-l-4 border-l-amber-500">
-            <div className="bg-amber-500/10 p-2 md:p-3 rounded-xl text-amber-600 hidden sm:block">
-              <Clock size={20} />
+          <div className="bg-white border border-slate-200 p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+            <div className="bg-amber-50 p-2.5 rounded-xl text-amber-700 hidden sm:block">
+              <Clock size={18} />
             </div>
             <div>
-              <div className="text-[10px] md:text-xs font-bold text-slate-400">في المراجعة</div>
-              <div className="text-lg md:text-2xl font-black text-slate-800">{stats.waiting}</div>
+              <div className="text-[11px] font-semibold text-slate-500">في المراجعة</div>
+              <div className="text-lg sm:text-2xl font-extrabold text-slate-900">{stats.waiting}</div>
             </div>
           </div>
-          <div className="glass p-3 md:p-4 rounded-2xl flex items-center gap-3 md:gap-4 border-l-4 border-l-blue-500">
-            <div className="bg-blue-500/10 p-2 md:p-3 rounded-xl text-blue-600 hidden sm:block">
-              <TrendingUp size={20} />
+          <div className="bg-white border border-slate-200 p-3.5 sm:p-4 rounded-2xl flex items-center gap-3">
+            <div className="bg-teal-50 p-2.5 rounded-xl text-teal-700 hidden sm:block">
+              <TrendingUp size={18} />
             </div>
             <div>
-              <div className="text-[10px] md:text-xs font-bold text-slate-400">المدفوعات</div>
-              <div className="text-sm md:text-xl font-black text-slate-800">{stats.revenue} دج</div>
+              <div className="text-[11px] font-semibold text-slate-500">المدفوعات</div>
+              <div className="text-sm sm:text-xl font-extrabold text-slate-900">{stats.revenue} د.ج</div>
             </div>
           </div>
-          <div className="glass p-3 md:p-4 rounded-2xl flex items-center gap-3 md:gap-4 border-l-4 border-l-rose-500 col-span-2 lg:col-span-1">
-            <div className="bg-rose-500/10 p-2 md:p-3 rounded-xl text-rose-600 hidden sm:block">
-              <DollarSign size={20} />
+          <div className="bg-white border border-slate-200 p-3.5 sm:p-4 rounded-2xl flex items-center gap-3 col-span-2 lg:col-span-1">
+            <div className="bg-rose-50 p-2.5 rounded-xl text-rose-600 hidden sm:block">
+              <DollarSign size={18} />
             </div>
             <div>
-              <div className="text-[10px] md:text-xs font-bold text-slate-400">الديون</div>
-              <div className="text-sm md:text-xl font-black text-rose-600">{stats.debts} دج</div>
+              <div className="text-[11px] font-semibold text-slate-500">الديون</div>
+              <div className="text-sm sm:text-xl font-extrabold text-rose-600">{stats.debts} د.ج</div>
             </div>
           </div>
         </div>
 
         {/* Actions Bar */}
-        <div className="glass rounded-2xl p-3 md:p-4 flex flex-col lg:flex-row gap-4 justify-between items-center print:hidden">
+        <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center print:hidden">
           <div className="flex flex-col sm:flex-row w-full lg:w-auto gap-3 flex-1">
             <div className="relative flex-1">
-              <Search size={18} className="absolute right-3 top-3 text-slate-400" />
+              <Search size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input 
                 type="text" 
                 value={searchTerm}

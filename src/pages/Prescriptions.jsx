@@ -209,34 +209,34 @@ export default function Prescriptions() {
   const stats = getStats();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-[100dvh] bg-[#F7F9FA] text-slate-900 flex flex-col font-sans">
       {/* Header */}
-      <header className="bg-primary text-white shadow-lg p-3 sm:p-4 sticky top-0 z-20">
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 py-3 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
-            <button onClick={() => navigate('/doctor/dashboard')} className="p-2 hover:bg-white/10 rounded-full transition-colors shrink-0">
-              <ArrowRight size={22} />
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button onClick={() => navigate('/doctor/dashboard')} className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition shrink-0" title="العودة">
+              <ArrowRight size={20} />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-xl font-bold flex items-center gap-2 truncate">
-                <Database size={20} className="text-emerald-400 shrink-0" />
+              <h1 className="text-base sm:text-xl font-extrabold text-slate-900 flex items-center gap-2 truncate">
+                <Database size={19} className="text-teal-700 shrink-0" />
                 <span className="truncate">قاعدة بيانات الوصفات الجاهزة</span>
               </h1>
-              <p className="text-[11px] sm:text-xs text-slate-300 truncate">إدارة القوالب سريعة التعبئة للعيادة</p>
+              <p className="text-[11px] sm:text-xs text-slate-500 truncate">إدارة القوالب سريعة التعبئة للعيادة</p>
             </div>
           </div>
           <div className="flex gap-2 shrink-0">
-            <button onClick={handleExport} className="flex-1 sm:flex-none justify-center bg-white/10 hover:bg-white/20 text-white px-3 sm:px-4 py-2 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-semibold transition-all">
+            <button onClick={handleExport} className="flex-1 sm:flex-none h-10 justify-center bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 sm:px-4 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition">
               <Download size={16} /> تصدير Excel
             </button>
-            <button onClick={handleOpenAdd} className="flex-1 sm:flex-none justify-center bg-emerald-500 hover:bg-emerald-600 text-white px-3 sm:px-5 py-2 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition-all shadow-md shadow-emerald-500/20">
+            <button onClick={handleOpenAdd} className="flex-1 sm:flex-none h-10 justify-center bg-teal-700 hover:bg-teal-800 text-white px-3.5 sm:px-5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition shadow-sm">
               <Plus size={16} /> إضافة وصفة
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-5 sm:gap-6">
+      <main className="flex-1 max-w-7xl mx-auto p-4 sm:p-6 w-full flex flex-col gap-5">
         {/* Toast Alert */}
         <AnimatePresence>
           {toast.show && (

@@ -1,93 +1,125 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Shield, Lock, User, ChevronRight } from 'lucide-react';
+import { Shield, Lock, User, ChevronRight, AlertCircle } from 'lucide-react';
+import { useClinic } from '../context/ClinicContext';
 
 export default function ReceptionLogin() {
   const navigate = useNavigate();
+  const { clinicInfo } = useClinic();
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials)
       });
-      
+
       const data = await res.json();
-      
+
       if (res.ok) {
         if (data.role === 'reception' || data.role === 'doctor') {
           localStorage.setItem('role', 'reception');
           localStorage.setItem('user', JSON.stringify(data));
-          navigate('/reception/dashboard');
+          navigate('/reception/dashboard', { replace: true });
         } else {
           setError('عذراً، هذا الحساب ليس لديه صلاحيات الاستقبال');
         }
       } else {
-        setError(data.message || 'بيانات الدخول غير صحيحة');
+        setError(data.message || (res.status >= 500 ? 'تعذّر الاتصال بقاعدة البيانات حالياً' : 'بيانات الدخول غير صحيحة'));
       }
-    } catch (err) {
+    } catch {
       setError('حدث خطأ في الاتصال بالسيرفر');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 relative p-6">
-      <Link to="/" className="absolute top-6 right-6 flex items-center gap-1 text-slate-500 hover:text-primary transition-colors font-medium">
-        <ChevronRight size={20} />
-        العودة للرئيسية
-      </Link>
-      
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
-        <div className="bg-secondary p-8 text-center text-white">
-          <div className="bg-white/20 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-            <Shield size={32} />
+    <div className="min-h-[100dvh] flex flex-col bg-[#F7F9FA] text-slate-900">
+      <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700 transition">
+          <ChevronRight size={18} />
+          العودة للرئيسية
+        </Link>
+        <span className="text-sm font-bold text-slate-900 truncate max-w-[180px] sm:max-w-none">
+          {clinicInfo?.name || 'عيادة طب الأسنان'}
+        </span>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(15,23,42,0.05)]">
+          <div className="text-center mb-6">
+            <div className="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center mx-auto mb-3">
+              <Shield size={24} />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900">بوابة الاستقبال</h1>
+            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              سجّل الدخول لإدارة حجوزات اليوم والطابور
+            </p>
           </div>
-          <h2 className="text-2xl font-bold">بوابة الاستقبال</h2>
-          <p className="text-secondary-100 opacity-90 text-sm mt-2">تسجيل الدخول لإدارة حجوزات العيادة</p>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            {error && (
+              <div role="alert" className="bg-rose-50 text-rose-700 p-3 rounded-xl text-xs sm:text-sm font-medium border border-rose-200 flex items-start gap-2">
+                <AlertCircle size={17} className="shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="rec-username" className="block text-xs font-bold text-slate-700 mb-1.5">
+                اسم المستخدم
+              </label>
+              <div className="relative">
+                <User size={17} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="rec-username"
+                  type="text"
+                  required
+                  autoFocus
+                  className="w-full h-12 bg-white border border-slate-300 rounded-xl pr-10 pl-4 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
+                  value={credentials.username}
+                  onChange={(e) => setCredentials({ ...credentials, username: e.target.value })}
+                  placeholder="أدخل اسم المستخدم"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="rec-password" className="block text-xs font-bold text-slate-700 mb-1.5">
+                كلمة المرور
+              </label>
+              <div className="relative">
+                <Lock size={17} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="rec-password"
+                  type="password"
+                  required
+                  className="w-full h-12 bg-white border border-slate-300 rounded-xl pr-10 pl-4 text-base outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition"
+                  value={credentials.password}
+                  onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
+                  placeholder="أدخل كلمة المرور"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-12 bg-teal-700 hover:bg-teal-800 text-white text-base font-bold rounded-xl transition active:scale-[0.99] shadow-sm mt-2 disabled:opacity-60"
+            >
+              {loading ? 'جارٍ الدخول...' : 'تسجيل الدخول'}
+            </button>
+          </form>
         </div>
-        
-        <form onSubmit={handleLogin} className="p-8 space-y-5">
-          {error && (
-            <div className="bg-red-50 text-red-500 p-3 rounded-lg text-sm font-medium border border-red-100 text-center">
-              {error}
-            </div>
-          )}
-          
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">اسم المستخدم</label>
-            <div className="relative">
-              <User size={18} className="absolute right-3 top-3 text-slate-400" />
-              <input type="text" 
-                autoFocus
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-4 py-2.5 outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all"
-                value={credentials.username}
-                onChange={(e) => setCredentials({...credentials, username: e.target.value})}
-                placeholder="أدخل اسم المستخدم" />
-            </div>
-          </div>
-          
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">كلمة المرور</label>
-            <div className="relative">
-              <Lock size={18} className="absolute right-3 top-3 text-slate-400" />
-              <input type="password" 
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-4 py-2.5 outline-none focus:border-secondary focus:ring-1 focus:ring-secondary transition-all"
-                value={credentials.password}
-                onChange={(e) => setCredentials({...credentials, password: e.target.value})}
-                placeholder="أدخل كلمة المرور" />
-            </div>
-          </div>
-          
-          <button type="submit" className="w-full bg-secondary hover:bg-secondary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg active:scale-95 mt-4">
-            تسجيل الدخول
-          </button>
-        </form>
-      </div>
+      </main>
     </div>
   );
 }
