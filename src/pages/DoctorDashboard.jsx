@@ -72,7 +72,9 @@ export default function DoctorDashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem('role');
-    navigate('/doctor');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    navigate('/doctor', { replace: true });
   };
 
   const [price, setPrice] = useState(0);

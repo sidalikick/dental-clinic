@@ -98,7 +98,9 @@ export default function ReceptionDashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem('role');
-    navigate('/reception');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    navigate('/reception', { replace: true });
   };
 
   const changeStatus = async (id, newStatus) => {

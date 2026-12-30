@@ -319,13 +319,31 @@ export default function Home() {
                 <strong className="font-mono text-slate-900" dir="ltr">{lastBookingRef}</strong>
               </p>
             </div>
-            <Link
-              to={`/track/${lastBookingRef}`}
-              className="shrink-0 text-xs font-bold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
-            >
-              متابعة الدور
-              <ChevronLeft size={14} />
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                to={`/track/${lastBookingRef}`}
+                className="text-xs font-bold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1"
+              >
+                متابعة الدور
+                <ChevronLeft size={14} />
+              </Link>
+              <button
+                type="button"
+                aria-label="إزالة الحجز المحفوظ"
+                title="إزالة الحجز المحفوظ"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem('lastBookingRef');
+                  } catch {
+                    // ignore storage errors
+                  }
+                  setLastBookingRef('');
+                }}
+                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+              >
+                <X size={16} />
+              </button>
+            </div>
           </div>
         )}
 
