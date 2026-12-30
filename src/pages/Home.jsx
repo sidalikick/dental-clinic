@@ -705,21 +705,80 @@ export default function Home() {
               </div>
               <p className="text-xs font-bold text-slate-400">العنوان</p>
               <p className="text-sm font-bold text-slate-900 leading-relaxed">
-                {clinicInfo?.address || 'الجزائر'}
+                {clinicInfo?.address || "Tizi N'bechar / Sétif, Algeria"}
               </p>
-              {clinicInfo?.mapsLink && (
-                <a
-                  href={clinicInfo.mapsLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:underline pt-1"
-                >
-                  فتح في خرائط Google
-                  <ExternalLink size={12} />
-                </a>
-              )}
+              <a
+                href={
+                  clinicInfo?.mapsLink && clinicInfo.mapsLink.startsWith('http')
+                    ? clinicInfo.mapsLink
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        clinicInfo?.address || "Tizi N'bechar, Setif, Algeria"
+                      )}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 hover:underline pt-1"
+              >
+                فتح الاتجاهات في خرائط Google
+                <ExternalLink size={12} />
+              </a>
             </div>
           </div>
+
+          {/* Interactive Clinic Location Map */}
+          {(() => {
+            const rawLink = (clinicInfo?.mapsLink || '').trim();
+            const fallbackQuery = (clinicInfo?.address || '').trim() || "Tizi N'bechar, Setif, Algeria";
+            let embedQuery = fallbackQuery;
+
+            if (rawLink) {
+              const coordMatch = rawLink.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+              const qParamMatch = rawLink.match(/[?&](?:q|query)=([^&]+)/);
+              if (coordMatch) {
+                embedQuery = `${coordMatch[1]},${coordMatch[2]}`;
+              } else if (qParamMatch) {
+                embedQuery = decodeURIComponent(qParamMatch[1].replace(/\+/g, ' '));
+              }
+            }
+
+            const isDirectEmbed = rawLink.includes('google.com/maps/embed');
+            const mapSrc = isDirectEmbed
+              ? rawLink
+              : `https://maps.google.com/maps?q=${encodeURIComponent(embedQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+            const directionsHref = rawLink.startsWith('http')
+              ? rawLink
+              : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fallbackQuery)}`;
+
+            return (
+              <div className="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm">
+                <div className="px-4 sm:px-6 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-slate-800">
+                    <MapPin size={17} className="text-teal-700 shrink-0" />
+                    <span className="font-bold text-sm">موقع العيادة على الخريطة</span>
+                  </div>
+                  <a
+                    href={directionsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="h-9 px-3.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
+                  >
+                    احصل على الاتجاهات
+                    <ExternalLink size={12} />
+                  </a>
+                </div>
+                <div className="w-full h-64 sm:h-80 bg-slate-100 relative">
+                  <iframe
+                    title={`خريطة موقع ${clinicInfo?.name || 'العيادة'}`}
+                    src={mapSrc}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            );
+          })()}
 
           {(clinicInfo?.facebook || clinicInfo?.instagram) && (
             <div className="flex flex-wrap gap-2.5 pt-1">

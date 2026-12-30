@@ -960,11 +960,15 @@ export default function Settings() {
                       <label className="block text-sm font-bold text-slate-700 mb-2">رابط الخرائط (Google Maps)</label>
                       <input 
                         type="text"
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-left text-sm"
+                        placeholder="https://www.google.com/maps/..."
+                        className="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 outline-none focus:ring-4 focus:ring-teal-600/10 focus:border-teal-600 text-left text-sm transition"
                         dir="ltr"
                         value={clinicInfo.mapsLink || ''}
                         onChange={e => setClinicInfo({...clinicInfo, mapsLink: e.target.value})}
                       />
+                      <p className="text-[11px] text-slate-500 mt-1.5">
+                        يُعرض تلقائياً كخريطة تفاعلية في الصفحة الرئيسية (يدعم روابط Google Maps أو رابط التضمين embed).
+                      </p>
                     </div>
                     <div>
                       <label className="block text-sm font-bold text-slate-700 mb-2">صفحة Facebook (رابط)</label>
